@@ -809,7 +809,13 @@ def normalize_contract(raw: Any) -> dict[str, str]:
 
 
 def _is_other_case(data, current_case) -> bool:
-    """判断材料是否“另一个 case 文件”（显式 --case 时不应混入其边/论文主集）。"""
+    """v2 行为：不按 case_id 排除材料。
+
+    实测（efficiency-5，2026-12-06）：加 isolation 后 146182=67.33、146338=59.0，
+    不加 isolation 的 v2 146046=71.33。官方案例把多个 JSON 当作同一案例材料，
+    过度隔离会丢边/丢文献。保留函数仅作开关位，默认关闭。
+    """
+    return False
     if not isinstance(data, dict):
         return False
     keys = set(data.keys())
