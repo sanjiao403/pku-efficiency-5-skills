@@ -1,0 +1,62 @@
+# lit-search 通用术语表（lexicon.csv）
+# 格式：主词<TAB>同义词|缩写|其他语言表达
+# 说明：这是**通用**的检索术语扩展资源，不包含任何具体案例的答案或结论。
+# 表内条目是可复用的语言知识（缩写、同义说法、中英对照），Agent 也可以直接编辑本文件
+# 增补领域词；表未覆盖的概念，脚本会用研究问题本身的词项与形态规则扩展（并在
+# search_strategy.json 的 sources 字段标明来源），不会编造。
+# 来源：通用学术写作与常见学科的公开简称习惯，人工整理；可自由扩展与替换。
+machine learning	machine-learning|ML|机器学习
+deep learning	deep-learning|DL|深度学习
+neural network	neural networks|NN|神经网络
+graph neural network	graph neural networks|GNN|GNNs|图神经网络
+convolutional neural network	convolutional neural networks|CNN|卷积神经网络
+recurrent neural network	recurrent neural networks|RNN|循环神经网络
+transformer	transformers|Transformer|自注意力
+natural language processing	natural-language processing|NLP|自然语言处理
+computer vision	computer-vision|CV|计算机视觉
+reinforcement learning	reinforcement-learning|RL|强化学习
+self-supervised learning	self supervised learning|SSL|自监督学习
+representation learning	representation-learning|表征学习|表示学习
+molecular property prediction	molecular properties prediction|分子性质预测
+pretraining	pre-training|pretrain|预训练
+randomized controlled trial	randomized controlled trials|randomised controlled trial|RCT|随机对照试验
+systematic review	systematic reviews|系统评价|系统综述
+meta-analysis	meta analysis|meta-analyses|元分析|荟萃分析
+cohort study	cohort studies|队列研究
+case-control study	case control study|case-control|病例对照研究
+machine learning model	machine learning models|ML model|机器学习模型
+biomarker	biomarkers|生物标志物|生物标记物
+gene expression	gene-expression|基因表达
+single-cell	rna sequencing|single cell RNA sequencing|scRNA-seq|单细胞测序
+immune response	immune-response|immunity|免疫应答|免疫反应
+inflammation	inflammatory|炎症
+cancer	tumor|tumour|neoplasm|malignancy|癌症|肿瘤
+diabetes	diabetic|糖尿病
+alzheimer disease	Alzheimer's disease|Alzheimer disease|AD|阿尔茨海默病|阿尔茨海默症
+parkinson disease	Parkinson's disease|PD|帕金森病
+cardiovascular disease	cardiovascular diseases|CVD|心血管疾病
+acute kidney injury	acute kidney injuries|AKI|急性肾损伤
+sepsis	septic|septicemia|脓毒症|脓毒血症
+inflammasome	inflammasomes|炎症小体
+pyroptosis	细胞焦亡
+apoptosis	apoptotic|cell death|细胞凋亡
+drug delivery	drug-delivery|药物递送|药物传递
+nanoparticle	nanoparticles|NP|纳米颗粒|纳米粒子
+perovskite	perovskites|钙钛矿
+quantum computing	quantum computation|量子计算
+climate change	climate-change|global warming|气候变化
+gut microbiota	gut microbiome|intestinal microbiota|肠道菌群|肠道微生物
+protein structure	protein structures|protein folding|蛋白质结构
+crispr	crispr-cas9|gene editing|基因编辑
+epidemiology	epidemiologic|流行病学
+prognosis	prognostic|预后
+diagnosis	diagnostic|诊断
+therapy	treatment|therapeutic|治疗
+meta analysis	meta-analysis|元分析
+question answering	question-answering|QA|问答
+large language model	large language models|LLM|LLMs|大语言模型
+transfer learning	transfer-learning|迁移学习
+attention mechanism	attention mechanisms|注意力机制
+benchmark	benchmarks|基准
+dataset	datasets|数据集
+survey	review|综述

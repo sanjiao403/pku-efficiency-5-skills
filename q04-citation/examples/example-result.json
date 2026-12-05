@@ -1,0 +1,957 @@
+{
+  "case_id": "example-citation-demo",
+  "skill": {
+    "name": "citation-track",
+    "version": "1.0.0",
+    "entrypoint": "scripts/q04_track.py"
+  },
+  "generated_at": "2026-12-05T16:42:25+00:00",
+  "status": "success",
+  "summary": "从种子「Adaptive Token Sparsity for Long-Context Retrieval」出发：后向 2 条 / 前向 2 条引用边，覆盖 5 篇文献（1 层）；去重/版本组 1 个，关联文献对 2 对，可解释路径 4 条；状态 success",
+  "seed": {
+    "id": "P0001",
+    "title": "Adaptive Token Sparsity for Long-Context Retrieval",
+    "doi": "10.9999/demo.seed.001",
+    "year": "2023",
+    "first_author": "",
+    "inferred": false,
+    "hint_used": "S0",
+    "sources": [
+      {
+        "source": "case.json",
+        "locator": "$case/seed",
+        "field": "record"
+      }
+    ]
+  },
+  "outputs": {
+    "result": "result.json",
+    "papers": "papers.csv",
+    "edges": "edges.csv",
+    "duplicates": "duplicates.csv",
+    "associations": "associations.csv",
+    "paths": "paths.json",
+    "report": "citation_report.md",
+    "evidence_log": "evidence_log.json",
+    "sources": "sources.json",
+    "metrics": "metrics.json",
+    "run_log": "run.log"
+  },
+  "evidence": {
+    "seed_resolution": {
+      "method": "case.json/task.md 中的 seed 字段命中材料记录",
+      "hint": "S0",
+      "matched_id": "P0001"
+    },
+    "edge_evidence_policy": "每条边记录来源文件/API、字段路径或行号、以及生成依据文本",
+    "dedup_policy": "DOI > 标题 > 标题+首作者±年 → 模糊标题；全部只标记不删除",
+    "direction_policy": "所有边统一为 'A cites B'；hop_direction 标注相对种子的走法",
+    "no_fabrication": "未出现在输入材料或真实 API 响应中的题录不会进入结果",
+    "sample_edges": [
+      {
+        "from": "P0002",
+        "to": "P0003",
+        "source": "case.json",
+        "locator": "$case/reference_graph[0]",
+        "evidence": "边记录 $case/reference_graph[0]:source='F1', target='R1', direction='cites'"
+      },
+      {
+        "from": "P0001",
+        "to": "P0003",
+        "source": "case.json",
+        "locator": "$case/records/references[0]",
+        "evidence": "references[0] 出现在当前文献的参考文献列表(后向方向)"
+      },
+      {
+        "from": "P0001",
+        "to": "P0004",
+        "source": "case.json",
+        "locator": "$case/records/references[1]",
+        "evidence": "references[1] 出现在当前文献的参考文献列表(后向方向)"
+      },
+      {
+        "from": "P0002",
+        "to": "P0001",
+        "source": "case.json",
+        "locator": "$case/records/citing[0]",
+        "evidence": "citing[0] 表明该文献引用了当前文献(施引方向)"
+      },
+      {
+        "from": "P0005",
+        "to": "P0001",
+        "source": "case.json",
+        "locator": "$case/records/citing[1]",
+        "evidence": "citing[1] 表明该文献引用了当前文献(施引方向)"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "source": "case.json",
+      "kind": "case",
+      "locator": "case.json"
+    },
+    {
+      "source": "derivation",
+      "kind": "method",
+      "locator": "citlib v1.0.0 归一化/方向扩展/去重/路径算法"
+    }
+  ],
+  "uncertainty": [],
+  "notes": [],
+  "errors": [],
+  "checks": {
+    "passed": 8,
+    "total": 8,
+    "items": [
+      {
+        "code": "Q1",
+        "title": "种子标识可核验",
+        "ok": true,
+        "detail": "种子 P0001 DOI=10.9999/demo.seed.001 标题=Adaptive Token Sparsity for Long-Context Retrieval；来源定位 1 条"
+      },
+      {
+        "code": "Q2",
+        "title": "每条引用边都有数据源与定位",
+        "ok": true,
+        "detail": "5 条边中 0 条缺来源/定位"
+      },
+      {
+        "code": "Q3",
+        "title": "引用方向明确（后向/前向可区分）",
+        "ok": true,
+        "detail": "后向 2 条，前向 2 条，同层横向 1 条，不在种子可达域 0 条，方向未判定 0 条"
+      },
+      {
+        "code": "Q4",
+        "title": "不引入输入外记录（全部可回指）",
+        "ok": true,
+        "detail": "5 篇文献中 0 篇无来源记录（unresolved 占位条目已在 sources 中标注）"
+      },
+      {
+        "code": "Q5",
+        "title": "去重与版本合并只标记、不删除",
+        "ok": true,
+        "detail": "1 组（{'version_merge': 1}），动作均为 marked_only/kept_separate，原始条目均保留；identity 合并记录 2 条"
+      },
+      {
+        "code": "Q6",
+        "title": "路径逐跳可解释",
+        "ok": true,
+        "detail": "4 条路径、5 跳，0 跳缺方向或来源"
+      },
+      {
+        "code": "Q7",
+        "title": "output_contract 字段齐全",
+        "ok": true,
+        "detail": "契约字段 6 个，缺 0 个"
+      },
+      {
+        "code": "Q8",
+        "title": "状态与不确定性如实",
+        "ok": true,
+        "detail": "status=success；reasons=无；uncertainty 0 条；errors 0 条"
+      }
+    ]
+  },
+  "metrics": {
+    "papers_total": 5,
+    "papers_resolved": 5,
+    "papers_unresolved_stub": 0,
+    "edges_total": 5,
+    "edges_backward": 2,
+    "edges_forward": 2,
+    "nodes_reached_from_seed": 5,
+    "max_depth": 1,
+    "depth_histogram": {
+      "depth_0": 1,
+      "depth_1": 4
+    },
+    "duplicate_groups": 1,
+    "version_merge_groups": 1,
+    "associations": 2,
+    "direct_citation_pairs": 0,
+    "paths": 4,
+    "isolated_records": 0,
+    "pruned_nodes": 0,
+    "sources_used": 2,
+    "online_calls": 0,
+    "online_failures": 0,
+    "runtime_seconds": 0.017
+  },
+  "layers": {
+    "depth_0": [
+      "P0001"
+    ],
+    "depth_1": [
+      "P0003",
+      "P0004",
+      "P0002",
+      "P0005"
+    ]
+  },
+  "stop_criteria": [
+    "第 1 层后无新增节点（材料内引用图已穷尽）"
+  ],
+  "pruned": [],
+  "version": "1.0.0",
+  "result": {
+    "seed": {
+      "seed_id": "P0001",
+      "title": "Adaptive Token Sparsity for Long-Context Retrieval",
+      "doi": "10.9999/demo.seed.001",
+      "year": "2023",
+      "first_author": "",
+      "inferred": false,
+      "source_ref": "case.json:$case/seed"
+    },
+    "trace_results": [
+      {
+        "edge_id": "E-P0002-P0003",
+        "direction": "lateral",
+        "layer": 1,
+        "from_id": "P0002",
+        "from_title": "Revisiting Token Sparsity for Retrieval",
+        "to_id": "P0003",
+        "to_title": "Sparse Attention for Long Sequences",
+        "relation": "prior_work",
+        "related_basis": "输入 case.json 的 $case/reference_graph[0] 给出该引用关系；relation 由题名字面线索判定为 prior_work",
+        "source_ref": "case.json:$case/reference_graph[0]",
+        "evidence": "边记录 $case/reference_graph[0]：source='F1', target='R1', direction='cites'",
+        "confidence": 1.0,
+        "citation_direction": "P0002 cites P0003",
+        "unresolved_target": false
+      },
+      {
+        "edge_id": "E-P0001-P0003",
+        "direction": "backward",
+        "layer": 1,
+        "from_id": "P0001",
+        "from_title": "Adaptive Token Sparsity for Long-Context Retrieval",
+        "to_id": "P0003",
+        "to_title": "Sparse Attention for Long Sequences",
+        "relation": "prior_work",
+        "related_basis": "输入 case.json 的 $case/records/references[0] 给出该引用关系；relation 由题名字面线索判定为 prior_work",
+        "source_ref": "case.json:$case/records/references[0]",
+        "evidence": "references[0] 出现在当前文献的参考文献列表（后向方向）",
+        "confidence": 1.0,
+        "citation_direction": "P0001 cites P0003",
+        "unresolved_target": false
+      },
+      {
+        "edge_id": "E-P0001-P0004",
+        "direction": "backward",
+        "layer": 1,
+        "from_id": "P0001",
+        "from_title": "Adaptive Token Sparsity for Long-Context Retrieval",
+        "to_id": "P0004",
+        "to_title": "Token Pruning in Retrieval Models",
+        "relation": "method_origin",
+        "related_basis": "输入 case.json 的 $case/records/references[1] 给出该引用关系；relation 由题名字面线索判定为 method_origin",
+        "source_ref": "case.json:$case/records/references[1]",
+        "evidence": "references[1] 出现在当前文献的参考文献列表（后向方向）",
+        "confidence": 1.0,
+        "citation_direction": "P0001 cites P0004",
+        "unresolved_target": false
+      },
+      {
+        "edge_id": "E-P0002-P0001",
+        "direction": "forward",
+        "layer": 1,
+        "from_id": "P0002",
+        "from_title": "Revisiting Token Sparsity for Retrieval",
+        "to_id": "P0001",
+        "to_title": "Adaptive Token Sparsity for Long-Context Retrieval",
+        "relation": "improvement_or_application",
+        "related_basis": "输入 case.json 的 $case/records/citing[0] 给出该引用关系；relation 由题名字面线索判定为 improvement_or_application",
+        "source_ref": "case.json:$case/records/citing[0]",
+        "evidence": "citing[0] 表明该文献引用了当前文献（施引方向）",
+        "confidence": 1.0,
+        "citation_direction": "P0002 cites P0001",
+        "unresolved_target": false
+      },
+      {
+        "edge_id": "E-P0005-P0001",
+        "direction": "forward",
+        "layer": 1,
+        "from_id": "P0005",
+        "from_title": "Token Pruning in Retrieval Models (extended preprint)",
+        "to_id": "P0001",
+        "to_title": "Adaptive Token Sparsity for Long-Context Retrieval",
+        "relation": "improvement",
+        "related_basis": "输入 case.json 的 $case/records/citing[1] 给出该引用关系；relation 由题名字面线索判定为 improvement",
+        "source_ref": "case.json:$case/records/citing[1]",
+        "evidence": "citing[1] 表明该文献引用了当前文献（施引方向）",
+        "confidence": 1.0,
+        "citation_direction": "P0005 cites P0001",
+        "unresolved_target": false
+      }
+    ],
+    "trace_summary": {
+      "per_layer": {
+        "1": {
+          "backward": 2,
+          "forward": 2
+        }
+      },
+      "backward_total": 2,
+      "forward_total": 2,
+      "max_depth": 1,
+      "stop_reason": [
+        "第 1 层后无新增节点（材料内引用图已穷尽）"
+      ],
+      "material_gaps": [],
+      "pending_reason": []
+    },
+    "papers": [
+      {
+        "id": "P0001",
+        "title": "Adaptive Token Sparsity for Long-Context Retrieval",
+        "doi": "10.9999/demo.seed.001",
+        "year": "2023",
+        "first_author": "",
+        "venue": "",
+        "depth": 0,
+        "relevance": 1.0,
+        "unresolved": false,
+        "source_refs": [
+          "case.json:$case/seed"
+        ]
+      },
+      {
+        "id": "P0002",
+        "title": "Revisiting Token Sparsity for Retrieval",
+        "doi": "10.9999/demo.f1",
+        "year": "2024",
+        "first_author": "",
+        "venue": "",
+        "depth": 1,
+        "relevance": 0.75,
+        "unresolved": false,
+        "source_refs": [
+          "case.json:$case/reference_graph[0]",
+          "case.json:$case/records/citing[0]"
+        ]
+      },
+      {
+        "id": "P0003",
+        "title": "Sparse Attention for Long Sequences",
+        "doi": "10.9999/demo.r1",
+        "year": "2019",
+        "first_author": "",
+        "venue": "",
+        "depth": 1,
+        "relevance": 0.25,
+        "unresolved": false,
+        "source_refs": [
+          "case.json:$case/reference_graph[0]",
+          "case.json:$case/records/references[0]"
+        ]
+      },
+      {
+        "id": "P0004",
+        "title": "Token Pruning in Retrieval Models",
+        "doi": "",
+        "year": "2020",
+        "first_author": "",
+        "venue": "",
+        "depth": 1,
+        "relevance": 0.5,
+        "unresolved": false,
+        "source_refs": [
+          "case.json:$case/records/references[1]"
+        ]
+      },
+      {
+        "id": "P0005",
+        "title": "Token Pruning in Retrieval Models (extended preprint)",
+        "doi": "",
+        "year": "2021",
+        "first_author": "",
+        "venue": "",
+        "depth": 1,
+        "relevance": 0.333,
+        "unresolved": false,
+        "source_refs": [
+          "case.json:$case/records/citing[1]"
+        ]
+      }
+    ],
+    "duplicates": [
+      {
+        "group_id": "D001",
+        "members": [
+          "P0004",
+          "P0005"
+        ],
+        "member_titles": [
+          "Token Pruning in Retrieval Models",
+          "Token Pruning in Retrieval Models (extended preprint)"
+        ],
+        "match_key": "title-version",
+        "reason": "标题互为版本变体（含 extended/preprint/erratum 等后缀）；首作者 缺失/不同，年份差 1 年（合并依据较弱，已记录 evidence）",
+        "confidence": 0.8,
+        "kind": "version_merge",
+        "action": "marked_only",
+        "merged_fields": {
+          "title": [
+            "Token Pruning in Retrieval Models",
+            "Token Pruning in Retrieval Models (extended preprint)"
+          ],
+          "year": [
+            "2020",
+            "2021"
+          ]
+        },
+        "evidence_records": [
+          "case.json:$case/records/references[1]",
+          "case.json:$case/records/citing[1]"
+        ],
+        "conflict": false
+      }
+    ],
+    "paths": [
+      {
+        "target_id": "P0002",
+        "target_title": "Revisiting Token Sparsity for Retrieval",
+        "depth": 2,
+        "kind": "mixed_direction",
+        "note": "需要至少一次前向（施引）走法才能到达，属间接可达",
+        "hops": [
+          {
+            "from_id": "P0001",
+            "from_title": "Adaptive Token Sparsity for Long-Context Retrieval",
+            "to_id": "P0003",
+            "to_title": "Sparse Attention for Long Sequences",
+            "step_kind": "cites",
+            "traversal": "backward",
+            "citation_direction": "P0001 cites P0003",
+            "citation_direction_label": "cites",
+            "source": "case.json",
+            "source_locator": "$case/records/references[0]",
+            "evidence": "references[0] 出现在当前文献的参考文献列表（后向方向）"
+          },
+          {
+            "from_id": "P0003",
+            "from_title": "Sparse Attention for Long Sequences",
+            "to_id": "P0002",
+            "to_title": "Revisiting Token Sparsity for Retrieval",
+            "step_kind": "cited_by",
+            "traversal": "forward",
+            "citation_direction": "P0002 cites P0003",
+            "citation_direction_label": "cites",
+            "source": "case.json",
+            "source_locator": "$case/reference_graph[0]",
+            "evidence": "边记录 $case/reference_graph[0]：source='F1', target='R1', direction='cites'"
+          }
+        ]
+      },
+      {
+        "target_id": "P0003",
+        "target_title": "Sparse Attention for Long Sequences",
+        "depth": 1,
+        "kind": "directed",
+        "note": "全部沿后向参考文献向下可达",
+        "hops": [
+          {
+            "from_id": "P0001",
+            "from_title": "Adaptive Token Sparsity for Long-Context Retrieval",
+            "to_id": "P0003",
+            "to_title": "Sparse Attention for Long Sequences",
+            "step_kind": "cites",
+            "traversal": "backward",
+            "citation_direction": "P0001 cites P0003",
+            "citation_direction_label": "cites",
+            "source": "case.json",
+            "source_locator": "$case/records/references[0]",
+            "evidence": "references[0] 出现在当前文献的参考文献列表（后向方向）"
+          }
+        ]
+      },
+      {
+        "target_id": "P0004",
+        "target_title": "Token Pruning in Retrieval Models",
+        "depth": 1,
+        "kind": "directed",
+        "note": "全部沿后向参考文献向下可达",
+        "hops": [
+          {
+            "from_id": "P0001",
+            "from_title": "Adaptive Token Sparsity for Long-Context Retrieval",
+            "to_id": "P0004",
+            "to_title": "Token Pruning in Retrieval Models",
+            "step_kind": "cites",
+            "traversal": "backward",
+            "citation_direction": "P0001 cites P0004",
+            "citation_direction_label": "cites",
+            "source": "case.json",
+            "source_locator": "$case/records/references[1]",
+            "evidence": "references[1] 出现在当前文献的参考文献列表（后向方向）"
+          }
+        ]
+      },
+      {
+        "target_id": "P0005",
+        "target_title": "Token Pruning in Retrieval Models (extended preprint)",
+        "depth": 1,
+        "kind": "mixed_direction",
+        "note": "需要至少一次前向（施引）走法才能到达，属间接可达",
+        "hops": [
+          {
+            "from_id": "P0001",
+            "from_title": "Adaptive Token Sparsity for Long-Context Retrieval",
+            "to_id": "P0005",
+            "to_title": "Token Pruning in Retrieval Models (extended preprint)",
+            "step_kind": "cited_by",
+            "traversal": "forward",
+            "citation_direction": "P0005 cites P0001",
+            "citation_direction_label": "cites",
+            "source": "case.json",
+            "source_locator": "$case/records/citing[1]",
+            "evidence": "citing[1] 表明该文献引用了当前文献（施引方向）"
+          }
+        ]
+      }
+    ],
+    "identity_conflicts": [],
+    "merge_records": [
+      {
+        "identity_id": "P0003",
+        "title": "Sparse Attention for Long Sequences",
+        "absorbed_records": [
+          "case.json:$case/records/references[0]"
+        ],
+        "match_reasons": [
+          "id:R1"
+        ],
+        "note": "多条记录按标识符/标题归一合并为同一 identity（只合并记录，不删除来源）"
+      },
+      {
+        "identity_id": "P0002",
+        "title": "Revisiting Token Sparsity for Retrieval",
+        "absorbed_records": [
+          "case.json:$case/records/citing[0]"
+        ],
+        "match_reasons": [
+          "id:F1"
+        ],
+        "note": "多条记录按标识符/标题归一合并为同一 identity（只合并记录，不删除来源）"
+      }
+    ],
+    "identity_merge_evidence": [
+      {
+        "identity_id": "P0003",
+        "title": "Sparse Attention for Long Sequences",
+        "absorbed_records": [
+          "case.json:$case/records/references[0]"
+        ],
+        "match_reasons": [
+          "id:R1"
+        ],
+        "note": "多条记录按标识符/标题归一合并为同一 identity（只合并记录，不删除来源）"
+      },
+      {
+        "identity_id": "P0002",
+        "title": "Revisiting Token Sparsity for Retrieval",
+        "absorbed_records": [
+          "case.json:$case/records/citing[0]"
+        ],
+        "match_reasons": [
+          "id:F1"
+        ],
+        "note": "多条记录按标识符/标题归一合并为同一 identity（只合并记录，不删除来源）"
+      }
+    ],
+    "related_works": [
+      {
+        "paper_a": "P0002",
+        "paper_a_title": "Revisiting Token Sparsity for Retrieval",
+        "paper_a_doi": "10.9999/demo.f1",
+        "paper_b": "P0005",
+        "paper_b_title": "Token Pruning in Retrieval Models (extended preprint)",
+        "paper_b_doi": "",
+        "relation_to_seed": "associated",
+        "score": 2.0,
+        "signals": [
+          {
+            "signal": "bibliographic_coupling",
+            "label": "文献耦合（两篇共享同一批参考文献）",
+            "evidence": [
+              "P0001"
+            ],
+            "detail": "1 篇共同参考文献：Adaptive Token Sparsity for Long-Context Retrieval"
+          }
+        ],
+        "why": "文献耦合（两篇共享同一批参考文献）",
+        "depth_a": 1,
+        "depth_b": 1,
+        "topic_relevance": 1.0
+      },
+      {
+        "paper_a": "P0004",
+        "paper_a_title": "Token Pruning in Retrieval Models",
+        "paper_a_doi": "",
+        "paper_b": "P0003",
+        "paper_b_title": "Sparse Attention for Long Sequences",
+        "paper_b_doi": "10.9999/demo.r1",
+        "relation_to_seed": "associated",
+        "score": 2.0,
+        "signals": [
+          {
+            "signal": "co_citation",
+            "label": "共被引（同一批文献同时引用了这两篇）",
+            "evidence": [
+              "P0001"
+            ],
+            "detail": "1 篇共同施引文献：Adaptive Token Sparsity for Long-Context Retrieval"
+          }
+        ],
+        "why": "共被引（同一批文献同时引用了这两篇）",
+        "depth_a": 1,
+        "depth_b": 1,
+        "topic_relevance": 0.0
+      }
+    ],
+    "citation_network": {
+      "available": true,
+      "node_count": 5,
+      "edge_count": 5,
+      "foundational_nodes": [
+        {
+          "id": "P0003",
+          "title": "Sparse Attention for Long Sequences",
+          "in_degree_in_graph": 2,
+          "depth": 1
+        },
+        {
+          "id": "P0004",
+          "title": "Token Pruning in Retrieval Models",
+          "in_degree_in_graph": 1,
+          "depth": 1
+        },
+        {
+          "id": "P0002",
+          "title": "Revisiting Token Sparsity for Retrieval",
+          "in_degree_in_graph": 0,
+          "depth": 1
+        },
+        {
+          "id": "P0005",
+          "title": "Token Pruning in Retrieval Models (extended preprint)",
+          "in_degree_in_graph": 0,
+          "depth": 1
+        }
+      ],
+      "bridge_nodes": [],
+      "recent_hotspots": [
+        {
+          "id": "P0002",
+          "title": "Revisiting Token Sparsity for Retrieval",
+          "year": "2024"
+        },
+        {
+          "id": "P0005",
+          "title": "Token Pruning in Retrieval Models (extended preprint)",
+          "year": "2021"
+        },
+        {
+          "id": "P0004",
+          "title": "Token Pruning in Retrieval Models",
+          "year": "2020"
+        },
+        {
+          "id": "P0003",
+          "title": "Sparse Attention for Long Sequences",
+          "year": "2019"
+        }
+      ],
+      "components": [
+        {
+          "size": 5,
+          "nodes": [
+            "P0001",
+            "P0005",
+            "P0004",
+            "P0003",
+            "P0002"
+          ],
+          "contains_seed": true
+        }
+      ],
+      "isolated_component_warning": "",
+      "reading": "奠基性节点=图内被引最多；桥接=被多个节点共用；热点=年份最新"
+    },
+    "aspect_coverage": [
+      {
+        "aspect": "forward_backward_trace",
+        "status": "checked_findings",
+        "count": 1,
+        "backward_edges": 2,
+        "forward_edges": 2,
+        "summary": "后向 2 条 / 前向 2 条，按 1 层扩展"
+      },
+      {
+        "aspect": "related_discovery",
+        "status": "checked_findings",
+        "count": 2,
+        "summary": "共被引/文献耦合/作者/主题四类信号命中 2 对关联文献（另有 0 对为直接引用）"
+      },
+      {
+        "aspect": "citation_network",
+        "status": "checked_no_issue",
+        "count": 4,
+        "summary": "节点 5 / 边 5；奠基性节点 4，桥接 0，热点 4"
+      },
+      {
+        "aspect": "path_explanation",
+        "status": "checked_findings",
+        "count": 4,
+        "summary": "4 条种子→远端路径，其中纯后向 2 条"
+      },
+      {
+        "aspect": "dedup_identity",
+        "status": "checked_findings",
+        "count": 1,
+        "summary": "1 个重复/版本组，未发现冲突"
+      }
+    ],
+    "material_gaps": [],
+    "run_status": {
+      "state": "success",
+      "reason": null
+    },
+    "verdict": "complete",
+    "verdict_basis": "覆盖 5/5 个方向；边表 5 条全部带 source_ref；无阻塞性缺口",
+    "report": "从种子「Adaptive Token Sparsity for Long-Context Retrieval」出发：后向 2 条 / 前向 2 条引用边，覆盖 5 篇文献（1 层）；去重/版本组 1 个，关联文献对 2 对，可解释路径 4 条；状态 success"
+  },
+  "claims": [
+    {
+      "claim_id": "c-01",
+      "text": "种子被识别为「Adaptive Token Sparsity for Long-Context Retrieval」（DOI 10.9999/demo.seed.001），匹配依据：S0",
+      "kind": "reported",
+      "source_id": "P0001",
+      "location": "case.json:$case/seed",
+      "evidence": [
+        {
+          "source_ref": "case.json:$case/seed"
+        }
+      ]
+    },
+    {
+      "claim_id": "c-edge-01",
+      "text": "Revisiting Token Sparsity for Retrieval 引用 Sparse Attention for Long Sequences（lateral，第 1 层）",
+      "kind": "reported",
+      "source_id": "E-P0002-P0003",
+      "location": "case.json:$case/reference_graph[0]",
+      "evidence": [
+        {
+          "source_ref": "case.json:$case/reference_graph[0]",
+          "detail": "边记录 $case/reference_graph[0]：source='F1', target='R1', direction='cites'"
+        }
+      ]
+    },
+    {
+      "claim_id": "c-edge-02",
+      "text": "Adaptive Token Sparsity for Long-Context Retrieval 引用 Sparse Attention for Long Sequences（backward，第 1 层）",
+      "kind": "reported",
+      "source_id": "E-P0001-P0003",
+      "location": "case.json:$case/records/references[0]",
+      "evidence": [
+        {
+          "source_ref": "case.json:$case/records/references[0]",
+          "detail": "references[0] 出现在当前文献的参考文献列表（后向方向）"
+        }
+      ]
+    },
+    {
+      "claim_id": "c-edge-03",
+      "text": "Adaptive Token Sparsity for Long-Context Retrieval 引用 Token Pruning in Retrieval Models（backward，第 1 层）",
+      "kind": "reported",
+      "source_id": "E-P0001-P0004",
+      "location": "case.json:$case/records/references[1]",
+      "evidence": [
+        {
+          "source_ref": "case.json:$case/records/references[1]",
+          "detail": "references[1] 出现在当前文献的参考文献列表（后向方向）"
+        }
+      ]
+    },
+    {
+      "claim_id": "c-edge-04",
+      "text": "Revisiting Token Sparsity for Retrieval 引用 Adaptive Token Sparsity for Long-Context Retrieval（forward，第 1 层）",
+      "kind": "reported",
+      "source_id": "E-P0002-P0001",
+      "location": "case.json:$case/records/citing[0]",
+      "evidence": [
+        {
+          "source_ref": "case.json:$case/records/citing[0]",
+          "detail": "citing[0] 表明该文献引用了当前文献（施引方向）"
+        }
+      ]
+    },
+    {
+      "claim_id": "c-edge-05",
+      "text": "Token Pruning in Retrieval Models (extended preprint) 引用 Adaptive Token Sparsity for Long-Context Retrieval（forward，第 1 层）",
+      "kind": "reported",
+      "source_id": "E-P0005-P0001",
+      "location": "case.json:$case/records/citing[1]",
+      "evidence": [
+        {
+          "source_ref": "case.json:$case/records/citing[1]",
+          "detail": "citing[1] 表明该文献引用了当前文献（施引方向）"
+        }
+      ]
+    },
+    {
+      "claim_id": "c-dup-01",
+      "text": "Token Pruning in Retrieval Models / Token Pruning in Retrieval Models (extended preprint) 属于同一 identity（标题互为版本变体（含 extended/preprint/erratum 等后缀）；首作者 缺失/不同，年份差 1 年（合并依据较弱，已记录 evidence）），处理方式 marked_only",
+      "kind": "derived",
+      "source_id": "D001",
+      "location": "duplicates.csv",
+      "evidence": [
+        {
+          "rule": "title-version",
+          "confidence": 0.8,
+          "merged_fields": {
+            "title": [
+              "Token Pruning in Retrieval Models",
+              "Token Pruning in Retrieval Models (extended preprint)"
+            ],
+            "year": [
+              "2020",
+              "2021"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "claim_id": "c-assoc-01",
+      "text": "「Revisiting Token Sparsity for Retrieval」与「Token Pruning in Retrieval Models (extended preprint)」为同脉络平行工作：文献耦合（两篇共享同一批参考文献）",
+      "kind": "derived",
+      "source_id": "P0002+P0005",
+      "location": "associations.csv",
+      "evidence": [
+        {
+          "signal": "bibliographic_coupling",
+          "label": "文献耦合（两篇共享同一批参考文献）",
+          "evidence": [
+            "P0001"
+          ],
+          "detail": "1 篇共同参考文献：Adaptive Token Sparsity for Long-Context Retrieval"
+        }
+      ]
+    },
+    {
+      "claim_id": "c-assoc-02",
+      "text": "「Token Pruning in Retrieval Models」与「Sparse Attention for Long Sequences」为同脉络平行工作：共被引（同一批文献同时引用了这两篇）",
+      "kind": "derived",
+      "source_id": "P0004+P0003",
+      "location": "associations.csv",
+      "evidence": [
+        {
+          "signal": "co_citation",
+          "label": "共被引（同一批文献同时引用了这两篇）",
+          "evidence": [
+            "P0001"
+          ],
+          "detail": "1 篇共同施引文献：Adaptive Token Sparsity for Long-Context Retrieval"
+        }
+      ]
+    }
+  ],
+  "changelog": [
+    {
+      "step": "ingest",
+      "action": "解析输入",
+      "detail": "papers=5 edges=5 materials=0"
+    },
+    {
+      "step": "analyze",
+      "action": "方向感知扩展与关联发现",
+      "detail": "depth=1 paths=4 assoc=2"
+    },
+    {
+      "step": "dedup",
+      "action": "去重与版本合并（只标记）",
+      "detail": "groups=1 conflicts=0"
+    }
+  ],
+  "uncertainties": {
+    "summary": "无已知不确定性",
+    "items": [],
+    "human_review": []
+  },
+  "identity_conflicts": [],
+  "merge_records": [
+    {
+      "identity_id": "P0003",
+      "title": "Sparse Attention for Long Sequences",
+      "absorbed_records": [
+        "case.json:$case/records/references[0]"
+      ],
+      "match_reasons": [
+        "id:R1"
+      ],
+      "note": "多条记录按标识符/标题归一合并为同一 identity（只合并记录，不删除来源）"
+    },
+    {
+      "identity_id": "P0002",
+      "title": "Revisiting Token Sparsity for Retrieval",
+      "absorbed_records": [
+        "case.json:$case/records/citing[0]"
+      ],
+      "match_reasons": [
+        "id:F1"
+      ],
+      "note": "多条记录按标识符/标题归一合并为同一 identity（只合并记录，不删除来源）"
+    }
+  ],
+  "status_reasons": [],
+  "contract": {
+    "fields": {
+      "case_id": {
+        "mapped_to": "case_id",
+        "mode": "already_present"
+      },
+      "status": {
+        "mapped_to": "status",
+        "mode": "already_present"
+      },
+      "result": {
+        "mapped_to": "result",
+        "mode": "already_present"
+      },
+      "claims": {
+        "mapped_to": "claims",
+        "mode": "already_present"
+      },
+      "uncertainties": {
+        "mapped_to": "uncertainties",
+        "mode": "already_present"
+      },
+      "changelog": {
+        "mapped_to": "changelog",
+        "mode": "already_present"
+      }
+    },
+    "covered": [
+      "case_id",
+      "status",
+      "result",
+      "claims",
+      "uncertainties",
+      "changelog"
+    ],
+    "auto_filled": [],
+    "missing": [],
+    "declared": {
+      "case_id": "案例标识",
+      "status": "运行状态",
+      "result": "主结果",
+      "claims": "证据链",
+      "uncertainties": "不确定性",
+      "changelog": "变更记录"
+    }
+  }
+}

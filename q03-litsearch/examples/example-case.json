@@ -1,0 +1,19 @@
+{
+  "case_id": "example-001",
+  "_note": "最小示例（合成，虚构 DOI），仅示意接口，不是任何官方测试案例，也不是运行结果。",
+  "research_question": "Does sleep deprivation impair memory consolidation?",
+  "include": ["sleep", "memory"],
+  "exclude": ["editorial"],
+  "candidates": [
+    {"title": "Sleep deprivation impairs memory consolidation in adults",
+     "abstract": "Sleep deprivation reduced overnight memory consolidation.",
+     "year": 2021, "doi": "10.0000/example.1", "journal": "Example Journal", "authors": ["A. Author"]},
+    {"title": "Editorial: sleep research priorities",
+     "abstract": "An editorial on sleep research.", "year": 2020, "doi": "10.0000/example.2"},
+    {"title": "Cardiac surgery outcomes in older adults",
+     "abstract": "An unrelated trial.", "year": 2022}
+  ],
+  "output_contract": {"case_id": "id", "status": "run status", "question": "question",
+                      "candidates": "candidates", "ranked_results": "ranked", "evidence": "evidence",
+                      "coverage": "coverage", "metrics": "metrics"}
+}
