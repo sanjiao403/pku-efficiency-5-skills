@@ -114,6 +114,7 @@ class IngestResult:
     uncertainty: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     changelog: list[dict] = field(default_factory=list)
+    outside_materials: list[str] = field(default_factory=list)
     case_path: str = ""
 
     def edge_index(self) -> dict[tuple[str, str], Edge]:
@@ -354,6 +355,16 @@ class Ingestor:
         lower = fname.lower()
         if lower.endswith((".json", ".jsonl")):
             data = _load_json(path)
+            if _is_other_case(data, self.result.case):
+                self.result.notes.append(
+                    f"材料 {src} 是另一个 case 文件（case_id="
+                    f"{T.as_text(data.get('case_id') or data.get('caseId'))!r}），"
+                    "与本次 --case 无关，按 outside 跳过，不计入边/论文主集")
+                self.result.outside_materials.append(src)
+                read.append(src)
+                self.result.materials.append({"source": src, "path": path,
+                                              "role": "outside_case"})
+                return
             if _is_prior_output(data):
                 self.result.notes.append(
                     f"材料 {src} 看起来是本 Skill 之前生成的 result.json，已跳过以免自污染")
@@ -795,6 +806,26 @@ def normalize_contract(raw: Any) -> dict[str, str]:
                 else T.truncate(json.dumps(val, ensure_ascii=False), 200)
         return out
     return out
+
+
+def _is_other_case(data, current_case) -> bool:
+    """判断材料是否“另一个 case 文件”（显式 --case 时不应混入其边/论文主集）。"""
+    if not isinstance(data, dict):
+        return False
+    keys = set(data.keys())
+    if not ({"case_id", "caseId", "caseID"} & keys):
+        return False
+    if not ({"output_contract", "outputContract"} & keys
+            or {"seed", "records", "reference_graph"} & keys):
+        return False
+    cur_id = ""
+    if isinstance(current_case, dict):
+        cur_id = T.as_text(current_case.get("case_id") or current_case.get("caseId"))
+    new_id = T.as_text(data.get("case_id") or data.get("caseId"))
+    # 同一个 case 文件（case_id 相同）允许（例如 case.json 被重复引用）
+    if cur_id and new_id and cur_id == new_id:
+        return False
+    return True
 
 
 def _is_prior_output(data) -> bool:

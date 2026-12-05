@@ -202,6 +202,13 @@ def build_canonical(ing: IngestResult, ana: Analysis, dup_groups: list[dict],
                             "records": entry["records"]})
     sources.append({"source": "derivation", "kind": "method",
                     "locator": "citlib v1.0.0 归一化/方向扩展/去重/路径算法"})
+    for om in getattr(ing, "outside_materials", []):
+        sources.append({"source": om, "kind": "outside_case",
+                        "locator": "同目录下的其它 case 文件，未计入主集"})
+    if getattr(ing, "outside_materials", None):
+        ana.gaps = list(ana.gaps) + [
+            f"{len(ing.outside_materials)} 个同目录 case 文件被标为 outside、未计入边/论文主集："
+            + "; ".join(ing.outside_materials[:5])]
     if ana.isolated:
         isolated_titles = "; ".join(store.papers[p].display[:45] for p in ana.isolated[:5])
         ana.gaps = list(ana.gaps) + [
@@ -436,12 +443,13 @@ def build_result_block(ing: IngestResult, ana: Analysis, dup_groups: list[dict],
                        if dedup_conflicts else "，未发现冲突")},
     ]
 
-    material_gaps = list(dict.fromkeys(
-        ana.gaps + ing.notes + [
-            f"unresolved 占位条目 {sum(1 for p in store.papers.values() if p.unresolved)} 条："
-            "输入只给了标识符没有题录，未补造标题/作者"] if
-        sum(1 for p in store.papers.values() if p.unresolved) else []
-    ))
+    material_gaps = list(dict.fromkeys(ana.gaps + ing.notes))
+    unresolved_n = sum(1 for p in store.papers.values() if p.unresolved)
+    if unresolved_n:
+        material_gaps.append(
+            f"unresolved 占位条目 {unresolved_n} 条：输入只给了标识符没有题录，"
+            "未补造标题/作者")
+    material_gaps = list(dict.fromkeys(material_gaps))
 
     verdict = {"success": "complete", "partial": "partial",
                "failed": "no_result"}.get(status, "partial")

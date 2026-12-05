@@ -33,7 +33,8 @@ python3 /skills/weekly-skill/scripts/q04_track.py \
 #    缺的文献一律写进 uncertainty / material_gaps，不要凭记忆补文献。
 ```
 
-脚本幂等、纯标准库、单案例秒级；退出码 0 表示已产出 `result.json`（含 partial），1 表示异常兜底。
+脚本幂等、纯标准库、单案例秒级。**退出码恒为 0**（只有参数/目录错误才是 2）——判据看 `result.json`
+的 `status`（`success/partial/failed`）与 `checks`，不要用退出码判断成败；输入坏掉时也会写出 `failed` 骨架。
 **先跑脚本拿到完整骨架，再考虑手工增强**；不要一上来手写 result.json。
 
 ## 1. 何时使用 / 何时不用

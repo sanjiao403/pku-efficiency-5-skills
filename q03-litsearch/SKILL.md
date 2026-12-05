@@ -24,7 +24,7 @@ SKILL_DIR=/skills/weekly-skill
 # 步骤 2：一条命令跑完（读 case.json → 抽取/检索 → 排序筛选 → 写全部产物）
 python3 "$SKILL_DIR/scripts/litsearch.py" --case /input/case.json --input /input --out /app/output --work /app/work
 
-# 步骤 3：复核（退出码 0=success / 3=partial / 1=failed）
+# 步骤 3：复核（退出码 0=success / 3=partial（含缺 case 文件）/ 1=failed（含坏 JSON））
 python3 -c "import json;d=json.load(open('/app/output/result.json'));print(d['status']);print(d['checks']);print(d['uncertainty']);print(d['output_contract_fields'])"
 ```
 

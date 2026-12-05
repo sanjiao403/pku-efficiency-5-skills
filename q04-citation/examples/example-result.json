@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "entrypoint": "scripts/q04_track.py"
   },
-  "generated_at": "2026-12-05T16:42:25+00:00",
+  "generated_at": "2026-12-05T17:02:38+00:00",
   "status": "success",
   "summary": "从种子「Adaptive Token Sparsity for Long-Context Retrieval」出发：后向 2 条 / 前向 2 条引用边，覆盖 5 篇文献（1 层）；去重/版本组 1 个，关联文献对 2 对，可解释路径 4 条；状态 success",
   "seed": {
@@ -138,7 +138,7 @@
         "code": "Q6",
         "title": "路径逐跳可解释",
         "ok": true,
-        "detail": "4 条路径、5 跳，0 跳缺方向或来源"
+        "detail": "4 条路径、4 跳，0 跳缺方向或来源"
       },
       {
         "code": "Q7",
@@ -177,7 +177,7 @@
     "sources_used": 2,
     "online_calls": 0,
     "online_failures": 0,
-    "runtime_seconds": 0.017
+    "runtime_seconds": 0.018
   },
   "layers": {
     "depth_0": [
@@ -414,35 +414,22 @@
       {
         "target_id": "P0002",
         "target_title": "Revisiting Token Sparsity for Retrieval",
-        "depth": 2,
+        "depth": 1,
         "kind": "mixed_direction",
         "note": "需要至少一次前向（施引）走法才能到达，属间接可达",
         "hops": [
           {
             "from_id": "P0001",
             "from_title": "Adaptive Token Sparsity for Long-Context Retrieval",
-            "to_id": "P0003",
-            "to_title": "Sparse Attention for Long Sequences",
-            "step_kind": "cites",
-            "traversal": "backward",
-            "citation_direction": "P0001 cites P0003",
-            "citation_direction_label": "cites",
-            "source": "case.json",
-            "source_locator": "$case/records/references[0]",
-            "evidence": "references[0] 出现在当前文献的参考文献列表（后向方向）"
-          },
-          {
-            "from_id": "P0003",
-            "from_title": "Sparse Attention for Long Sequences",
             "to_id": "P0002",
             "to_title": "Revisiting Token Sparsity for Retrieval",
             "step_kind": "cited_by",
             "traversal": "forward",
-            "citation_direction": "P0002 cites P0003",
+            "citation_direction": "P0002 cites P0001",
             "citation_direction_label": "cites",
             "source": "case.json",
-            "source_locator": "$case/reference_graph[0]",
-            "evidence": "边记录 $case/reference_graph[0]：source='F1', target='R1', direction='cites'"
+            "source_locator": "$case/records/citing[0]",
+            "evidence": "citing[0] 表明该文献引用了当前文献（施引方向）"
           }
         ]
       },
@@ -670,10 +657,10 @@
           "size": 5,
           "nodes": [
             "P0001",
-            "P0005",
-            "P0004",
             "P0003",
-            "P0002"
+            "P0002",
+            "P0005",
+            "P0004"
           ],
           "contains_seed": true
         }

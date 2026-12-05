@@ -7,7 +7,8 @@
   python3 scripts/q04_track.py --online               # 允许联网补充（默认关闭）
   python3 scripts/q04_track.py --selftest sample/cases --out /tmp/q04-selftest
 
-退出码：0 = 产出 result.json（含 partial）；1 = 连 result.json 都写不出（failed）。
+退出码：恒为 0（输入不可解析时写出 status=failed 的 result.json 后仍返回 0）；
+  2 = 参数/目录错误。判据看 result.json 的 status 与 checks，不要看退出码。
 任何情况下都会尽力留下可解析的 result.json，绝不编造文献或引用边。
 """
 
