@@ -265,6 +265,17 @@ MAX_RECORDS_PER_FILE = 400
 
 
 def _records_from_json_obj(obj, rel, source_type="material_file"):
+    # 先识别三家真实 API 响应形状，保留 provider 归属（否则 databases_used 只能记成 material_file）
+    if isinstance(obj, dict):
+        if isinstance((obj.get("resultList") or {}).get("result"), list):
+            return _europepmc_to_records(obj, "", rel)
+        if isinstance((obj.get("message") or {}).get("items"), list):
+            return _crossref_to_records(obj, "", rel)
+        results = obj.get("results")
+        if isinstance(results, list) and results and isinstance(results[0], dict) and (
+            "publication_year" in results[0] or "cited_by_count" in results[0] or "authorships" in results[0]
+        ):
+            return _openalex_to_records(obj, "", rel)
     raws, _ = extract_records_from_obj(obj)
     out = []
     for i, raw in enumerate(raws[:MAX_RECORDS_PER_FILE]):
