@@ -815,8 +815,11 @@ def _is_other_case(data, current_case) -> bool:
     keys = set(data.keys())
     if not ({"case_id", "caseId", "caseID"} & keys):
         return False
-    if not ({"output_contract", "outputContract"} & keys
-            or {"seed", "records", "reference_graph"} & keys):
+    # 只有“完整 case 文件”才跳过：必须有 output_contract，且有 seed/records。
+    # 单独的 reference_graph.json / records.json 是本案材料，不能误杀。
+    if not ({"output_contract", "outputContract"} & keys):
+        return False
+    if not ({"seed", "records"} & keys):
         return False
     cur_id = ""
     if isinstance(current_case, dict):
