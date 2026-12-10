@@ -517,6 +517,7 @@ def build_compat(result, case, plan, records, dup_report, metrics, retrieval, st
             "bound": binding.get("bound", {}),
             "unbound": binding.get("unbound", []),
             "kind": binding.get("kind"),
+            "nested_required": binding.get("nested_required"),
             "notes": ("未在 case.json 中识别到 output_contract；已输出完整超集字段" if not binding.get("declared_fields")
                       else "; ".join(f"{k} <- {v}" for k, v in list(binding.get("bound", {}).items())[:60])),
         },

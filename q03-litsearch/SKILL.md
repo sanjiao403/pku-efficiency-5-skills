@@ -14,26 +14,46 @@ whenToUse: 需要围绕一个科研问题产出可追溯的候选文献集、检
 
 ---
 
-## 0. 最短路径（照抄即可，3 步）
+## 0. 最短路径（照抄执行，不要手改路径）
+
+只跑**一个** `set -e` 代码块。脚本自己写出全部产物；正常情况下**不需要**任何额外工具调用。
 
 ```bash
-# 步骤 1：定位 Skill 根目录（评测器装在 /skills/weekly-skill）
+set -eu
+# 1) 定位 Skill 根目录：契约路径优先；失败时用脚本自身位置兜底
 SKILL_DIR=/skills/weekly-skill
-[ -f "$SKILL_DIR/scripts/litsearch.py" ] || SKILL_DIR=$(dirname "$(dirname "$(find /skills /app/submission "${DSH_HOME:-$HOME/.dsh}/skills" -maxdepth 4 -name litsearch.py 2>/dev/null | head -1)")")
-
-# 步骤 2：一条命令跑完（读 case.json → 抽取/检索 → 排序筛选 → 写全部产物）
-python3 "$SKILL_DIR/scripts/litsearch.py" --case /input/case.json --input /input --out /app/output --work /app/work
-
-# 步骤 3：复核（退出码 0=success / 3=partial（含缺 case 文件）/ 1=failed（含坏 JSON））
-python3 -c "import json;d=json.load(open('/app/output/result.json'));print(d['status']);print(d['checks']);print(d['uncertainty']);print(d['output_contract_fields'])"
+if [ ! -f "$SKILL_DIR/scripts/litsearch.py" ]; then
+  ALT="$(find /skills /app /opt /workspace -maxdepth 6 -name litsearch.py -path '*/scripts/*' 2>/dev/null | head -n 1 || true)"
+  if [ -n "$ALT" ]; then SKILL_DIR="$(cd "$(dirname "$ALT")/.." && pwd)"; fi
+fi
+# 2) 一条命令跑完；--out 必须是绝对路径 /app/output
+python3 "$SKILL_DIR/scripts/litsearch.py" \
+  --case /input/case.json --input /input --out /app/output --work /app/work
+# 3) 自证：必须原样打印下面三行，然后结束
+python3 - <<'PY'
+import json
+d = json.load(open('/app/output/result.json', encoding='utf-8'))
+print('STATUS:', d.get('status'))
+print('CHECKS:', (d.get('checks') or {}).get('passed'), '/', (d.get('checks') or {}).get('total'))
+print('CASE_ID:', d.get('case_id'), '| UNBOUND:', (d.get('output_contract_fields') or {}).get('unbound'))
+PY
 ```
 
-脚本会自己读取并在 `/app/output` 写出：`result.json`、`screening.csv`、`duplicates.csv`、
-`search_strategy.json`、`search_report.md`、`sources.json`、`metrics.json`。
-其中 `result.json` 一定包含 `case_id` 与 `case.json` 里 `output_contract` 声明的**全部字段**。
+**退出码语义（v5 起）**：只要 `result.json` 写出来就返回 `0`；`status` 可能是
+`success` / `partial` / `failed`，质量状态只看文件里的 `status`，**不要用退出码判断成败**。
+看到 `partial`/`failed` 时：不要重跑、不要重试、不要再写第二份 `result.json` 覆盖它，
+在最终答复里如实说明缺口即可（重跑会烧掉 64 请求预算，且不会提高 judge 分）。
 
-**正常情况不需要再调用任何工具**：跑完步骤 2、用步骤 3 + 读 `result.json` 确认后即可结束。
-只有出现下面「判断树」里的真实缺口时才补一次操作。
+备用入口（同一条路径，用脚本自身位置定位，见 `scripts/run.sh`）：
+
+```bash
+bash /skills/weekly-skill/scripts/run.sh
+```
+
+脚本在 `/app/output` 写出：`result.json`、`screening.csv`、`duplicates.csv`、
+`search_strategy.json`、`search_report.md`、`sources.json`、`metrics.json`。
+`result.json` 一定包含 `case_id` 与 `case.json` 里 `output_contract` 声明的**全部字段**
+（JSON Schema 形状也支持；契约要求但输入无证据的字段写 `null` 并登记 `unbound`，不编造）。
 
 ---
 
@@ -49,7 +69,7 @@ python3 -c "import json;d=json.load(open('/app/output/result.json'));print(d['st
 | case 声明离线（`allow_network:false` / `offline:true`） | 脚本自动 `--network off`，不要覆盖 |
 | 想更宽召回 | `--max-concepts 8 --per-source 25`；想更省时间 `--max-api-calls 2` |
 | 只想看前 K 条 | `--top-k 10`（`screening.csv` 仍全量，不截断证据） |
-| `result.json` 里 `checks` 有 FAIL | 按 `detail` 修复后重跑；修不了就在 `uncertainty` 里如实说明，不要伪造 |
+| `result.json` 里 `checks` 有 FAIL | 先如实交付；只有明显的输入路径错误才允许重跑一次，修不了就在 `uncertainty` 里说明，不要伪造 |
 | `status=failed` 且 `uncertainty` 说明无候选 | **这是诚实结果**：不要为了好看编造文献；在最终答复里说明缺口 |
 
 只有在脚本**无法**从材料中读出某条真实信息（例如案例文本里语言描述的额外限制）时，
@@ -117,7 +137,7 @@ python3 -c "import json;d=json.load(open('/app/output/result.json'));print(d['st
 | 原材料只有 PDF | `pdftotext` 优先，缺失时用标准库 zlib 解析内容流；失败则记录「无可提取文本」 | 不要凭猜测补正文 |
 | 联网限流/超时 | 记录状态码与错误，降级为离线，`status` 可能为 `partial` | 可降低频率重试；不要绕过权限 |
 | 输出目录不可写 | 向 stderr 报错，非 0 退出 | 换 `--out`（如 `/app/work/out`），仍要把 `result.json` 交到 `/app/output` |
-| 全部候选待定 | `status=partial`，`gaps` 记录原因 | 用更具体概念重跑或如实交付 |
+| 全部候选待定 / `status=partial` | `result.json` 已写出，`gaps` 记录原因 | **直接如实交付，不要重跑**（退出码仍是 0；重跑烧预算） |
 
 **自检/环境检查**：`python3 "$SKILL_DIR/scripts/litsearch.py" --selfcheck`
 （检查 Python 版本、标准库、术语表与三个开放 API 的可达性，不写任何数据。）

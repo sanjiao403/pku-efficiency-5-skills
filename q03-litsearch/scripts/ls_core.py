@@ -29,7 +29,7 @@ import unicodedata
 import zlib
 from datetime import datetime, timezone
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 # --------------------------------------------------------------------------
 # 文本工具
@@ -1041,11 +1041,29 @@ def _dedup_groups_hint(root):
 def parse_output_contract(contract):
     """返回 {'fields': [names], 'descriptions': {name: desc}, 'kind': ...}。
 
-    兼容：dict{field: desc}、list[str]、list[dict]、嵌套 {'required': [...], 'fields': {...}}。
+    兼容：dict{field: desc}、list[str]、list[dict]、嵌套 {'required': [...], 'fields': {...}}，
+    以及 JSON Schema 形状 {type, properties:{...}, required:[...]}。
+    JSON Schema 下只把顶层 ``properties`` 的键当输出字段；``type/description/format/
+    enum/const/items/additionalProperties/$defs`` 等 schema 关键字一律跳过。
     """
-    res = {"fields": [], "descriptions": {}, "kind": "none", "raw_type": type(contract).__name__}
+    res = {"fields": [], "descriptions": {}, "nested_required": [],
+           "kind": "none", "raw_type": type(contract).__name__}
     if contract in (None, "", [], {}):
         return res
+
+    schema_meta = {
+        "$schema", "$id", "$defs", "$ref", "$comment", "$anchor",
+        "title", "description", "desc", "type", "format", "enum", "const",
+        "default", "examples", "deprecated", "readonly", "writeonly",
+        "additionalproperties", "patternproperties", "unevaluatedproperties",
+        "items", "prefixitems", "contains", "minitems", "maxitems", "uniqueitems",
+        "minlength", "maxlength", "pattern", "minimum", "maximum",
+        "exclusiveminimum", "exclusivemaximum", "multipleof",
+        "oneof", "anyof", "allof", "not", "if", "then", "else",
+        "dependentrequired", "dependentschemas", "propertynames",
+        "minproperties", "maxproperties",
+    }
+    field_re = re.compile(r"[A-Za-z_][A-Za-z0-9_.\-]{0,80}")
 
     def add(name, desc=""):
         name = norm_space(str(name))
@@ -1056,44 +1074,108 @@ def parse_output_contract(contract):
         if desc:
             res["descriptions"][name] = norm_space(str(desc))[:400]
 
+    def is_field_name(s):
+        return isinstance(s, str) and bool(field_re.fullmatch(s.strip()))
+
+    def collect_required(schema, prefix="", depth=0):
+        """递归收集 schema 各层 required（点路径），仅作审计，不当作顶层字段。"""
+        if depth > 6 or not isinstance(schema, dict):
+            return
+        low = {str(k).lower(): v for k, v in schema.items()}
+        req = low.get("required")
+        if isinstance(req, list):
+            for x in req:
+                if is_field_name(x):
+                    full = (prefix + "." + str(x).strip()) if prefix else str(x).strip()
+                    if full not in res["nested_required"]:
+                        res["nested_required"].append(full)
+        props = low.get("properties")
+        if isinstance(props, dict):
+            for pk, pv in props.items():
+                if isinstance(pv, dict):
+                    collect_required(pv, (prefix + "." + str(pk)) if prefix else str(pk), depth + 1)
+        for comb in ("allOf", "anyOf", "oneOf"):
+            arr = low.get(comb)
+            if isinstance(arr, list):
+                for x in arr:
+                    collect_required(x, prefix, depth + 1)
+
     def walk(node, depth=0):
-        if depth > 3 or node is None:
+        if depth > 4 or node is None:
             return
         if isinstance(node, str):
-            add(node)
-        elif isinstance(node, list):
+            if is_field_name(node):
+                add(node)
+            return
+        if isinstance(node, list):
             for x in node:
                 walk(x, depth + 1)
-        elif isinstance(node, dict):
-            low = {str(k).lower(): v for k, v in node.items()}
-            # 对象数组形式 [{"name":"coverage"},{"field":"gaps"}]
-            if set(str(k).lower() for k in node.keys()) <= {
-                "name", "field", "key", "id", "description", "desc", "type", "required", "format",
-            }:
-                for nk in ("name", "field", "key", "id"):
-                    v = node.get(nk)
-                    if isinstance(v, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.\-]*", v.strip()):
-                        desc = node.get("description") or node.get("desc") or node.get("type") or ""
-                        add(v.strip(), desc if isinstance(desc, str) else "")
-                        return
-            if "fields" in low and isinstance(low["fields"], (dict, list)):
-                walk(low["fields"], depth + 1)
-            if "required" in low:
-                walk(low["required"], depth + 1)
-            for k, v in node.items():
-                kl = str(k).lower()
-                if kl in ("fields", "required", "required_fields", "properties", "items"):
+            return
+        if not isinstance(node, dict):
+            return
+        low = {str(k).lower(): v for k, v in node.items()}
+        # JSON Schema：顶层 properties 的键就是输出字段；required 只补充 props 外的名字
+        props = low.get("properties")
+        if isinstance(props, dict):
+            for pk, pv in props.items():
+                desc = ""
+                if isinstance(pv, dict) and isinstance(pv.get("description"), str):
+                    desc = pv["description"]
+                add(pk, desc)
+            req = low.get("required")
+            if isinstance(req, list):
+                for x in req:
+                    if is_field_name(x):
+                        add(x)
+            return
+        # 对象数组形式 [{"name":"coverage"},{"field":"gaps"}]
+        keys = set(str(k).lower() for k in node.keys())
+        if keys and keys <= {
+            "name", "field", "key", "id", "description", "desc", "type",
+            "required", "format",
+        }:
+            for nk in ("name", "field", "key", "id"):
+                v = node.get(nk)
+                if isinstance(v, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.\-]*", v.strip()):
+                    desc = node.get("description") or node.get("desc") or node.get("type") or ""
+                    add(v.strip(), desc if isinstance(desc, str) else "")
+                    return
+        # 容器键
+        for ck in ("fields", "required_fields", "required_outputs"):
+            if isinstance(low.get(ck), (dict, list)):
+                walk(low[ck], depth + 1)
+        if isinstance(low.get("required"), list):
+            for x in low["required"]:
+                walk(x, depth + 1)
+        # 通用映射 {field: description}
+        wrappers = {"schema", "output_schema", "outputschema", "result_schema",
+                    "results_schema", "output_contract", "outputcontract",
+                    "additional_outputs", "additionaloutputs"}
+        for k, v in node.items():
+            kl = str(k).lower()
+            if kl in schema_meta or kl in (
+                "fields", "required_fields", "required_outputs", "required", "properties",
+            ):
+                continue
+            if isinstance(v, (dict, list)):
+                if kl in wrappers:
+                    walk(v, depth + 1)  # 包在 schema/… 下的契约：继续解析，但不把包装键当字段
                     continue
-                if isinstance(v, (dict, list)):
-                    walk(v, depth + 1)
-                elif isinstance(v, str):
-                    add(k, v)
-                elif v is True:
-                    add(k)
-                elif v is None:
-                    add(k)
+                add(k)  # 键本身是要求的字段（其内部结构不提升为顶层）
+                if isinstance(v, dict):
+                    vk = set(str(j).lower() for j in v)
+                    if vk & {"properties", "allof", "oneof", "anyof"}:
+                        continue  # 子 schema 的字段由 collect_required 审计
+                walk(v, depth + 1)
+            elif isinstance(v, str):
+                add(k, v)
+            elif v is True or v is None:
+                add(k)
 
+    collect_required(contract)
     walk(contract)
+    # 顶层 required 已在 fields 里，不重复审计
+    res["nested_required"] = [p for p in res["nested_required"] if "." in p]
     if isinstance(contract, dict):
         res["kind"] = "mapping"
     elif isinstance(contract, list):
@@ -1139,6 +1221,13 @@ CONTRACT_ALIASES = {
     "notes": lambda r: r.get("notes"),
     "run": lambda r: r.get("run"),
     "contract": lambda r: r.get("contract"),
+    "source_map": lambda r: r.get("sources"),
+    "reference_list": lambda r: r.get("sources"),
+    "references": lambda r: r.get("sources"),
+    "screening_results": lambda r: r.get("screening") or r.get("screening_csv"),
+    "verification": lambda r: r.get("checks"),
+    "self_check": lambda r: r.get("checks"),
+    "validator_verdict": lambda r: (r.get("checks") or {}).get("passed") == (r.get("checks") or {}).get("total"),
 }
 
 
@@ -1165,6 +1254,14 @@ def project_to_contract(result, contract):
             except Exception:
                 val = None
             how = "alias"
+        if val is None and getter is None:
+            # 归一化匹配：忽略大小写/下划线/连字符，把契约字段映射到已有顶层键
+            nf = re.sub(r"[^a-z0-9]", "", str(f).lower())
+            for rk in result:
+                if re.sub(r"[^a-z0-9]", "", str(rk).lower()) == nf:
+                    val = result[rk]
+                    how = "normalized:" + str(rk)
+                    break
         if val is None:
             binding["unbound"].append(f)
             result[f] = None
@@ -1175,6 +1272,22 @@ def project_to_contract(result, contract):
     # 反向补充：把原生字段也登记一遍，方便复核
     for k in ("case_id", "status", "summary", "outputs", "evidence", "sources", "uncertainty", "checks", "metrics"):
         binding["bound"].setdefault(k, "native" if k in result else "absent")
+    # JSON Schema 子层 required：只在对应对象内核对，不提升为顶层字段
+    nested = parsed.get("nested_required") or []
+    if nested:
+        def _has_leaf(obj, leaf):
+            if isinstance(obj, dict):
+                if leaf in obj:
+                    return True
+                return any(_has_leaf(v, leaf) for v in obj.values())
+            if isinstance(obj, list):
+                return any(_has_leaf(v, leaf) for v in obj)
+            return False
+        present, missing = [], []
+        for path in nested:
+            leaf = path.rsplit(".", 1)[-1]
+            (present if _has_leaf(result, leaf) else missing).append(path)
+        binding["nested_required"] = {"present": present, "missing": missing}
     return result, binding
 
 

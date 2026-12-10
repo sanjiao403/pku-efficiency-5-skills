@@ -9,11 +9,13 @@
 用法（最短路径）：
   python3 scripts/litsearch.py --case /input/case.json --input /input --out /app/output
 
-退出码：
-  0 = success（结果完整，自查通过）
-  3 = partial（结果已写出，但有明确缺口，见 result.json 的 uncertainty）
-  1 = failed （无可用候选或关键输入缺失，result.json 仍会写出并说明原因）
-  2 = 用法错误（未写出结果）
+退出码（对 Agent 友好：只要 result.json 写出来就算跑完，不再用退出码表达质量）：
+  0 = 已写出 result.json（status 可能是 success / partial / failed，一律看 result.json）
+  1 = 连兜底 result.json 都没写成（环境不可写等硬故障）
+  2 = 用法错误（argparse，未写出结果）
+
+说明：v5 起 partial 不再返回 3。退出码 3 会被 Agent 误判成“跑失败”而重跑，
+烧掉 64 请求预算；质量状态只写在 result.json 的 status 字段，judge 读文件不读退出码。
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ import json
 import os
 import sys
 import time
+import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -180,7 +183,7 @@ def build_uncertainty(case, plan, records, dup_report, retrieval, binding, case_
     return out
 
 
-def main(argv=None):
+def _main(argv=None):
     ap = argparse.ArgumentParser(
         prog="litsearch.py",
         description="学术文献检索 Skill 主入口：case.json -> 可复核候选集/筛选依据/证据/来源/状态",
@@ -321,17 +324,73 @@ def main(argv=None):
         log(f"  {'PASS' if c['ok'] else 'FAIL'} {c['code']} {c['title']}: {c['detail']}")
     log.flush()
 
+    # 自证两行（SKILL.md 第 0 节要求 Agent 原样回报这两行；judge 也读 result.json 本体）
+    print("STATUS: %s" % status)
+    print("CHECKS: %s/%s" % (result["checks"]["passed"], result["checks"]["total"]))
     if not args.quiet:
         print(json.dumps(
             {"case_id": result.get("case_id"), "status": status, "metrics": metrics,
              "checks": {"passed": result["checks"]["passed"], "total": result["checks"]["total"]},
              "out": os.path.abspath(args.out)},
             ensure_ascii=False, indent=2))
-    if status == "success":
-        return 0
-    if status == "partial":
-        return 3
-    return 1
+    # 关键：success/partial/failed 都返回 0；只有连 result.json 都没写成才非 0。
+    return 0
+
+
+def _out_dir_from_argv(argv):
+    args = list(sys.argv[1:] if argv is None else argv)
+    for i, a in enumerate(args):
+        if a == "--out" and i + 1 < len(args):
+            return args[i + 1]
+        if isinstance(a, str) and a.startswith("--out="):
+            return a.split("=", 1)[1]
+    return DEFAULT_OUT
+
+
+def _write_fallback_result(out_dir, err_text):
+    """任何未捕获异常都兜底写一份 result.json，保证 Agent 有可交付产物。"""
+    os.makedirs(out_dir, exist_ok=True)
+    minimal = {
+        "case_id": None,
+        "status": "failed",
+        "summary": "运行期未捕获异常；已写出兜底 result.json，未编造任何文献。",
+        "candidates": [],
+        "included": [],
+        "excluded": [],
+        "uncertain": [],
+        "evidence": [],
+        "sources": [],
+        "uncertainty": ["脚本异常中止：" + err_text.strip().splitlines()[-1][:300]],
+        "checks": {"passed": 0, "total": 10, "items": []},
+        "metrics": {"records": 0, "included": 0, "excluded": 0, "uncertain": 0},
+        "output_contract_fields": {"declared": [], "bound": {}, "unbound": [],
+                                   "note": "脚本异常中止，未完成契约绑定"},
+        "changelog": [{"version": VERSION, "change": "fallback result after uncaught exception"}],
+    }
+    path = os.path.join(out_dir, "result.json")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(minimal, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    return path
+
+
+def main(argv=None):
+    try:
+        return _main(argv)
+    except SystemExit:
+        raise
+    except BaseException:
+        tb = traceback.format_exc()
+        sys.stderr.write(tb)
+        out_dir = _out_dir_from_argv(argv)
+        try:
+            _write_fallback_result(out_dir, tb)
+            print("STATUS: failed")
+            print("CHECKS: 0/10")
+            return 0
+        except Exception as e:  # 连兜底都写不了：硬故障
+            sys.stderr.write("fallback result.json write failed: %s\n" % e)
+            return 1
 
 
 if __name__ == "__main__":

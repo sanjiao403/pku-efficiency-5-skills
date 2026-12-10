@@ -12,7 +12,9 @@ python3 "$SKILL_DIR/scripts/litsearch.py" \
   --network off
 ```
 
-退出码：`0`=success，`3`=partial，`1`=failed。产物在 `--out` 目录，主文件 `result.json`。
+退出码（v5）：只要 `result.json` 写出来就返回 `0`（`status` 为 `success`/`partial`/`failed`，看文件）；
+只有连兜底结果都写不成的硬故障才返回 `1`，argparse 用法错误返回 `2`。
+产物在 `--out` 目录，主文件 `result.json`。
 
 示意输出（截断，**示例**）：
 
