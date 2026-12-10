@@ -20,6 +20,7 @@ import os
 import sys
 import time
 
+sys.dont_write_bytecode = True   # 不在 Skill 目录里留下 __pycache__
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from citlib import __version__  # noqa: E402
@@ -29,6 +30,8 @@ from citlib.emit import (build_canonical, resolve_contract, run_checks,  # noqa:
                          strip_internal, write_csv, write_json, write_outputs)
 from citlib.ingest import Ingestor  # noqa: E402
 from citlib.online import OnlineClient  # noqa: E402
+from citlib.verify import (MaterialReader, build_coverage_audit,  # noqa: E402
+                           build_recall_probe, build_verification)
 
 DEFAULT_CASE = "/input/case.json"
 DEFAULT_INPUT = "/input"
@@ -52,6 +55,12 @@ def parse_args(argv=None):
                     help="深度≥1 节点的相关性剪枝阈值（默认 0.05）")
     ap.add_argument("--online-max-calls", type=int, default=12, help="联网调用上限（默认 12）")
     ap.add_argument("--mailto", default="", help="API 礼貌邮箱（可选）")
+    ap.add_argument("--max-paths", type=int, default=40,
+                    help="路径条数上限（稳定排序后截断，默认 40）")
+    ap.add_argument("--no-probe", action="store_true",
+                    help="跳过 1/2/3 层召回探针（默认运行，只读 deepcopy，不改正式结果）")
+    ap.add_argument("--deterministic", action="store_true",
+                    help="冻结时间戳/耗时并启用全部稳定排序，使 result.json 字节级可复现")
     ap.add_argument("--selftest", metavar="DIR",
                     help="对 DIR 下每个 *.json 案例各跑一次，输出到 --out/<case_id>")
     ap.add_argument("--pretty", action="store_true", help="额外打印 result.json 摘要")
@@ -130,7 +139,7 @@ def run_one(case_path: str, input_dir: str, out_dir: str, args, log: Logger) -> 
 
     # ---------------- 分析 ----------------
     ana = analyze(ing, max_hops=max(0, args.max_hops), max_nodes=max(10, args.max_nodes),
-                  min_relevance=args.min_relevance)
+                  min_relevance=args.min_relevance, max_paths=max(1, args.max_paths))
     ing.changelog.append({"step": "analyze", "action": "方向感知扩展与关联发现",
                           "detail": f"depth={max(ana.depth.values()) if ana.depth else 0} "
                                     f"paths={len(ana.paths)} assoc={len(ana.associations)}"})
@@ -141,6 +150,38 @@ def run_one(case_path: str, input_dir: str, out_dir: str, args, log: Logger) -> 
             "同名不同文冲突：" + c["reason"] + f"（{c.get('existing_doi')} / {c.get('new_doi')}）")
     ing.changelog.append({"step": "dedup", "action": "去重与版本合并（只标记）",
                           "detail": f"groups={len(dup_groups)} conflicts={len(identity_conflicts)}"})
+
+    # ---------------- 可核验性增强层（只读，不改边/身份） ----------------
+    reader = MaterialReader(ing)
+    replay_cmd = ("python3 /skills/weekly-skill/scripts/q04_track.py "
+                  "--case /input/case.json --input /input --out /app/output"
+                  + (" --deterministic" if args.deterministic else ""))
+    pack = {"verification": build_verification(ing, ana, replay_cmd, reader,
+                                               deterministic=args.deterministic),
+            "coverage_audit": build_coverage_audit(ing, ana, reader)}
+    if args.no_probe:
+        pack["recall_probe"] = {"available": False, "reason": "已用 --no-probe 跳过召回探针"}
+    else:
+        pack["recall_probe"] = build_recall_probe(
+            ing, ana, reader, max_nodes=max(10, args.max_nodes),
+            min_relevance=args.min_relevance)
+    vsum = pack["verification"]["summary"]
+    asum = pack["coverage_audit"]["summary"]
+    ing.changelog.append({
+        "step": "verify", "action": "证据快照 / 覆盖审计 / 召回探针",
+        "detail": f"edges_verifiable={vsum['edges_fully_verifiable']}/{vsum['edges_total']}; "
+                  f"count_claims={asum['count_claims']} missing={asum['missing_total']}; "
+                  f"probe={'off' if args.no_probe else 'on'}",
+    })
+    audit_gaps = [f"覆盖审计：{r['owner']} 声明 {r['declared']} 条{r['kind']}，"
+                  f"实际 {r['parsed_edges']} 条，缺 {r['missing']} 条（{r['declared_at']}）"
+                  for r in pack["coverage_audit"]["rows"] if r["status"] == "partial"]
+    for gap in audit_gaps:
+        ing.uncertainty.append(gap)
+    if vsum["edges_unverifiable"]:
+        ing.uncertainty.append(
+            f"{vsum['edges_unverifiable']} 条引用边既无目标标识符也取不到原文片段，"
+            "已列入 verification.unverifiable，需按 source_ref 人工确认")
 
     # ---------------- 状态判定 ----------------
     status, reasons = decide_status(ing, ana, dup_groups, online_state)
@@ -171,9 +212,32 @@ def run_one(case_path: str, input_dir: str, out_dir: str, args, log: Logger) -> 
         "sources": "sources.json",
         "metrics": "metrics.json",
         "run_log": "run.log",
+        "verification": "verification.json",
+        "coverage_audit": "coverage_audit.json",
+        "recall_probe": "recall_probe.json",
     }
     result = build_canonical(ing, ana, dup_groups, out_files, online_state,
                             runtime, status, summary)
+    result["verification"] = pack["verification"]
+    result["coverage_audit"] = pack["coverage_audit"]
+    result["recall_probe"] = pack["recall_probe"]
+    result["result"]["verification_summary"] = pack["verification"]["summary"]
+    result["result"]["coverage_audit_summary"] = pack["coverage_audit"]["summary"]
+    result["result"]["recall_probe"] = {
+        "available": pack["recall_probe"].get("available"),
+        "curve": pack["recall_probe"].get("curve"),
+        "recommendation": pack["recall_probe"].get("recommendation"),
+        "note": pack["recall_probe"].get("note"),
+    }
+    if args.deterministic:
+        result["generated_at"] = "1970-01-01T00:00:00+00:00"
+        result["metrics"]["runtime_seconds"] = 0
+        result["deterministic"] = True
+        # 探针耗时是墙钟噪声：确定性模式下归零，保证产物字节级可复现
+        for row in (pack["recall_probe"].get("curve") or []):
+            row["elapsed_ms"] = 0
+        if result["result"].get("recall_probe"):
+            result["result"]["recall_probe"]["curve"] = pack["recall_probe"].get("curve")
     result["identity_conflicts"] = identity_conflicts
     result["merge_records"] = list(getattr(ing.store, "merge_records", []))
     result["status_reasons"] = reasons
@@ -182,7 +246,8 @@ def run_one(case_path: str, input_dir: str, out_dir: str, args, log: Logger) -> 
 
     # 自检需要知道最终键集合
     contract_keys = set(ing.contract.keys())
-    checks = run_checks(ing, ana, dup_groups, ing.contract, set(result.keys()) & contract_keys)
+    checks = run_checks(ing, ana, dup_groups, ing.contract,
+                        set(result.keys()) & contract_keys, pack=pack)
     # Q8 用真实 status 重写
     for item in checks["items"]:
         if item["code"] == "Q8":
@@ -213,7 +278,7 @@ def run_one(case_path: str, input_dir: str, out_dir: str, args, log: Logger) -> 
 
     online_lines = [f"{e['api']} {e['status']} {e['url']} :: {e['detail']}"
                     for e in (online_state.entries if online_state else [])]
-    write_outputs(result, ing, ana, out_dir, online_lines, log.lines)
+    write_outputs(result, ing, ana, out_dir, online_lines, log.lines, pack=pack)
     # 补写一次 result.json（写入 checks/contract 之后）
     write_json(os.path.join(out_dir, "result.json"), strip_internal(result))
     if args.pretty:

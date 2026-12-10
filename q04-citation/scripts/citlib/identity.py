@@ -30,6 +30,8 @@ class Paper:
     sources: list[dict] = field(default_factory=list)   # [{source,locator,field}]
     flags: list[dict] = field(default_factory=list)
     unresolved: bool = False
+    raw_reference: str = ""                              # 非结构化参考文献原文（可核验片段）
+    parse_rule: str = ""                                 # 字段抽取命中的规则
     depth: int | None = None
     relevance: float = 0.0
     score: float = 0.0
@@ -76,6 +78,8 @@ class Paper:
             "labels": "|".join(self.labels),
             "source_count": len(self.sources),
             "sources": "|".join(sorted({s.get("source", "") for s in self.sources})),
+            "raw_reference": T.truncate(self.raw_reference, 300),
+            "parse_rule": self.parse_rule,
         }
 
 
@@ -206,7 +210,8 @@ class PaperStore:
             conflict["source"] = f"{source}:{locator}"
             self.conflicts_detected.append(conflict)
         if existing is None:
-            existing = Paper(pid=self._new_pid())
+            # 没有任何题名/DOI 的记录是「只有标识符」的占位，必须标 unresolved
+            existing = Paper(pid=self._new_pid(), unresolved=not (title or doi))
             self.papers[existing.pid] = existing
             self._register_keys(existing)
             self.merge_log.append({
@@ -225,6 +230,10 @@ class PaperStore:
         p = existing
         if title or doi:
             p.unresolved = False
+        if record.get("raw_reference") and not p.raw_reference:
+            p.raw_reference = T.truncate(T.as_text(record["raw_reference"]), 600)
+        if record.get("parse_rule") and not p.parse_rule:
+            p.parse_rule = T.as_text(record["parse_rule"])
         # 字段补齐：已有值不被更差的值覆盖
         if doi and not p.doi:
             p.doi = doi

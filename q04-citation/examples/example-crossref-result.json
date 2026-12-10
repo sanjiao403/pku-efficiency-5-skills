@@ -1,0 +1,1460 @@
+{
+  "case_id": "example-crossref-epmc",
+  "skill": {
+    "name": "citation-track",
+    "version": "1.0.0",
+    "entrypoint": "scripts/q04_track.py"
+  },
+  "generated_at": "2026-12-10T12:48:05+00:00",
+  "status": "success",
+  "summary": "从种子「Seed Work on Incremental Citation Import」出发：后向 3 条 / 前向 2 条引用边，覆盖 6 篇文献（1 层）；去重/版本组 0 个，关联文献对 4 对，可解释路径 5 条；状态 success",
+  "seed": {
+    "id": "P0001",
+    "title": "Seed Work on Incremental Citation Import",
+    "doi": "10.9000/cr.2024.100",
+    "year": "2024",
+    "first_author": "doe",
+    "inferred": false,
+    "hint_used": "10.9000/cr.2024.100",
+    "sources": [
+      {
+        "source": "case.json",
+        "locator": "$case/seed",
+        "field": "record"
+      }
+    ]
+  },
+  "outputs": {
+    "result": "result.json",
+    "papers": "papers.csv",
+    "edges": "edges.csv",
+    "duplicates": "duplicates.csv",
+    "associations": "associations.csv",
+    "paths": "paths.json",
+    "report": "citation_report.md",
+    "evidence_log": "evidence_log.json",
+    "sources": "sources.json",
+    "metrics": "metrics.json",
+    "run_log": "run.log",
+    "verification": "verification.json",
+    "coverage_audit": "coverage_audit.json",
+    "recall_probe": "recall_probe.json"
+  },
+  "evidence": {
+    "seed_resolution": {
+      "method": "case.json/task.md 中的 seed 字段命中材料记录",
+      "hint": "10.9000/cr.2024.100",
+      "matched_id": "P0001"
+    },
+    "edge_evidence_policy": "每条边记录来源文件/API、字段路径或行号、以及生成依据文本",
+    "dedup_policy": "DOI > 标题 > 标题+首作者±年 → 模糊标题；全部只标记不删除",
+    "direction_policy": "所有边统一为 'A cites B'；hop_direction 标注相对种子的走法",
+    "no_fabrication": "未出现在输入材料或真实 API 响应中的题录不会进入结果",
+    "sample_edges": [
+      {
+        "from": "P0001",
+        "to": "P0002",
+        "source": "case.json",
+        "locator": "$case/crossref_response/message/reference[0]",
+        "evidence": "reference[0] 出现在当前文献的参考文献列表(后向方向)"
+      },
+      {
+        "from": "P0001",
+        "to": "P0003",
+        "source": "case.json",
+        "locator": "$case/crossref_response/message/reference[1]",
+        "evidence": "reference[1] 出现在当前文献的参考文献列表(后向方向)"
+      },
+      {
+        "from": "P0001",
+        "to": "P0004",
+        "source": "case.json",
+        "locator": "$case/crossref_response/message/reference[2]",
+        "evidence": "reference[2] 出现在当前文献的参考文献列表(后向方向)"
+      },
+      {
+        "from": "P0005",
+        "to": "P0001",
+        "source": "case.json",
+        "locator": "$case/europepmc_citations/citationList/citation[0]",
+        "evidence": "citation[0] 表明该文献引用了当前文献(施引方向)"
+      },
+      {
+        "from": "P0006",
+        "to": "P0001",
+        "source": "case.json",
+        "locator": "$case/europepmc_citations/citationList/citation[1]",
+        "evidence": "citation[1] 表明该文献引用了当前文献(施引方向)"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "source": "case.json",
+      "kind": "case",
+      "locator": "case.json"
+    },
+    {
+      "source": "derivation",
+      "kind": "method",
+      "locator": "citlib v1.0.0 归一化/方向扩展/去重/路径算法"
+    }
+  ],
+  "uncertainty": [
+    "覆盖审计：Seed Work on Incremental Citation Import 声明 4 条backward，实际 3 条，缺 1 条（$case.json/crossref_response/message）",
+    "覆盖审计：Seed Work on Incremental Citation Import 声明 3 条forward，实际 2 条，缺 1 条（$case.json/crossref_response/message）",
+    "覆盖审计：Seed Work on Incremental Citation Import 声明 3 条forward，实际 2 条，缺 1 条（$case.json/europepmc_citations）"
+  ],
+  "notes": [],
+  "errors": [],
+  "checks": {
+    "passed": 11,
+    "total": 11,
+    "items": [
+      {
+        "code": "Q1",
+        "title": "种子标识可核验",
+        "ok": true,
+        "detail": "种子 P0001 DOI=10.9000/cr.2024.100 标题=Seed Work on Incremental Citation Import；来源定位 1 条"
+      },
+      {
+        "code": "Q2",
+        "title": "每条引用边都有数据源与定位",
+        "ok": true,
+        "detail": "5 条边中 0 条缺来源/定位"
+      },
+      {
+        "code": "Q3",
+        "title": "引用方向明确（后向/前向可区分）",
+        "ok": true,
+        "detail": "后向 3 条，前向 2 条，同层横向 0 条，不在种子可达域 0 条，方向未判定 0 条"
+      },
+      {
+        "code": "Q4",
+        "title": "不引入输入外记录（全部可回指）",
+        "ok": true,
+        "detail": "6 篇文献中 0 篇无来源记录（unresolved 占位条目已在 sources 中标注）"
+      },
+      {
+        "code": "Q5",
+        "title": "去重与版本合并只标记、不删除",
+        "ok": true,
+        "detail": "0 组（{}），动作均为 marked_only/kept_separate，原始条目均保留；identity 合并记录 0 条"
+      },
+      {
+        "code": "Q6",
+        "title": "路径逐跳可解释",
+        "ok": true,
+        "detail": "5 条路径、5 跳，0 跳缺方向或来源"
+      },
+      {
+        "code": "Q7",
+        "title": "output_contract 字段齐全",
+        "ok": true,
+        "detail": "契约字段 6 个，缺 0 个"
+      },
+      {
+        "code": "Q8",
+        "title": "状态与不确定性如实",
+        "ok": true,
+        "detail": "status=success；reasons=无；uncertainty 3 条；errors 0 条"
+      },
+      {
+        "code": "Q9",
+        "title": "每条引用边可独立复核（标识符或原文片段）",
+        "ok": true,
+        "detail": "5 条边：5 条有原文片段，3 条目标带 DOI/PMID/arXiv/URL，0 条两者皆无（已列入 verification.unverifiable）"
+      },
+      {
+        "code": "Q10",
+        "title": "材料声明计数已逐项对账（遗漏说明）",
+        "ok": true,
+        "detail": "3 项计数声明：覆盖 0、部分 3，缺口 3 条已写入 material_gaps/uncertainties（不补造）"
+      },
+      {
+        "code": "Q11",
+        "title": "扩展层数有可复核的召回依据",
+        "ok": true,
+        "detail": "1 层 覆盖 5 边/6 节点；2 层 覆盖 5 边/6 节点；3 层 覆盖 5 边/6 节点（第 3 层相对上一层新增 0 条边、0 个节点（已收敛，再多一层无收益））"
+      }
+    ]
+  },
+  "metrics": {
+    "papers_total": 6,
+    "papers_resolved": 6,
+    "papers_unresolved_stub": 0,
+    "edges_total": 5,
+    "edges_backward": 3,
+    "edges_forward": 2,
+    "nodes_reached_from_seed": 6,
+    "max_depth": 1,
+    "depth_histogram": {
+      "depth_0": 1,
+      "depth_1": 5
+    },
+    "duplicate_groups": 0,
+    "version_merge_groups": 0,
+    "associations": 4,
+    "direct_citation_pairs": 0,
+    "paths": 5,
+    "isolated_records": 0,
+    "pruned_nodes": 4,
+    "sources_used": 2,
+    "online_calls": 0,
+    "online_failures": 0,
+    "runtime_seconds": 0.055
+  },
+  "layers": {
+    "depth_0": [
+      "P0001"
+    ],
+    "depth_1": [
+      "P0002",
+      "P0003",
+      "P0004",
+      "P0005",
+      "P0006"
+    ]
+  },
+  "stop_criteria": [
+    "第 1 层后无新增节点（材料内引用图已穷尽）",
+    "4 个低相关节点被剪枝，未继续向下扩展"
+  ],
+  "pruned": [
+    {
+      "pid": "P0002",
+      "depth": 1,
+      "relevance": 0.0,
+      "reason": "与种子主题覆盖度 0.000 < 0.05，不再向下扩展（仍保留在结果集中并标注）"
+    },
+    {
+      "pid": "P0003",
+      "depth": 1,
+      "relevance": 0.0,
+      "reason": "与种子主题覆盖度 0.000 < 0.05，不再向下扩展（仍保留在结果集中并标注）"
+    },
+    {
+      "pid": "P0004",
+      "depth": 1,
+      "relevance": 0.0,
+      "reason": "与种子主题覆盖度 0.000 < 0.05，不再向下扩展（仍保留在结果集中并标注）"
+    },
+    {
+      "pid": "P0006",
+      "depth": 1,
+      "relevance": 0.0,
+      "reason": "与种子主题覆盖度 0.000 < 0.05，不再向下扩展（仍保留在结果集中并标注）"
+    }
+  ],
+  "version": "1.0.0",
+  "result": {
+    "seed": {
+      "seed_id": "P0001",
+      "title": "Seed Work on Incremental Citation Import",
+      "doi": "10.9000/cr.2024.100",
+      "year": "2024",
+      "first_author": "doe",
+      "inferred": false,
+      "source_ref": "case.json:$case/seed"
+    },
+    "trace_results": [
+      {
+        "edge_id": "E-P0001-P0002",
+        "direction": "backward",
+        "layer": 1,
+        "from_id": "P0001",
+        "from_title": "Seed Work on Incremental Citation Import",
+        "to_id": "P0002",
+        "to_title": "Structured Reference Example",
+        "relation": "prior_work",
+        "related_basis": "输入 case.json 的 $case/crossref_response/message/reference[0] 给出该引用关系；relation 由题名字面线索判定为 prior_work",
+        "source_ref": "case.json:$case/crossref_response/message/reference[0]",
+        "evidence": "reference[0] 出现在当前文献的参考文献列表（后向方向）",
+        "confidence": 1.0,
+        "citation_direction": "P0001 cites P0002",
+        "unresolved_target": false
+      },
+      {
+        "edge_id": "E-P0001-P0003",
+        "direction": "backward",
+        "layer": 1,
+        "from_id": "P0001",
+        "from_title": "Seed Work on Incremental Citation Import",
+        "to_id": "P0003",
+        "to_title": "An Unstructured Reference Without DOI",
+        "relation": "prior_work",
+        "related_basis": "输入 case.json 的 $case/crossref_response/message/reference[1] 给出该引用关系；relation 由题名字面线索判定为 prior_work",
+        "source_ref": "case.json:$case/crossref_response/message/reference[1]",
+        "evidence": "reference[1] 出现在当前文献的参考文献列表（后向方向）",
+        "confidence": 1.0,
+        "citation_direction": "P0001 cites P0003",
+        "unresolved_target": false
+      },
+      {
+        "edge_id": "E-P0001-P0004",
+        "direction": "backward",
+        "layer": 1,
+        "from_id": "P0001",
+        "from_title": "Seed Work on Incremental Citation Import",
+        "to_id": "P0004",
+        "to_title": "中文参考文献示例:稀疏检索中的引用追踪",
+        "relation": "prior_work",
+        "related_basis": "输入 case.json 的 $case/crossref_response/message/reference[2] 给出该引用关系；relation 由题名字面线索判定为 prior_work",
+        "source_ref": "case.json:$case/crossref_response/message/reference[2]",
+        "evidence": "reference[2] 出现在当前文献的参考文献列表（后向方向）",
+        "confidence": 1.0,
+        "citation_direction": "P0001 cites P0004",
+        "unresolved_target": false
+      },
+      {
+        "edge_id": "E-P0005-P0001",
+        "direction": "forward",
+        "layer": 1,
+        "from_id": "P0005",
+        "from_title": "A Later Improvement Of The Seed",
+        "to_id": "P0001",
+        "to_title": "Seed Work on Incremental Citation Import",
+        "relation": "improvement",
+        "related_basis": "输入 case.json 的 $case/europepmc_citations/citationList/citation[0] 给出该引用关系；relation 由题名字面线索判定为 improvement",
+        "source_ref": "case.json:$case/europepmc_citations/citationList/citation[0]",
+        "evidence": "citation[0] 表明该文献引用了当前文献（施引方向）",
+        "confidence": 1.0,
+        "citation_direction": "P0005 cites P0001",
+        "unresolved_target": false
+      },
+      {
+        "edge_id": "E-P0006-P0001",
+        "direction": "forward",
+        "layer": 1,
+        "from_id": "P0006",
+        "from_title": "A Critical Reassessment",
+        "to_id": "P0001",
+        "to_title": "Seed Work on Incremental Citation Import",
+        "relation": "improvement_or_application",
+        "related_basis": "输入 case.json 的 $case/europepmc_citations/citationList/citation[1] 给出该引用关系；relation 由题名字面线索判定为 improvement_or_application",
+        "source_ref": "case.json:$case/europepmc_citations/citationList/citation[1]",
+        "evidence": "citation[1] 表明该文献引用了当前文献（施引方向）",
+        "confidence": 1.0,
+        "citation_direction": "P0006 cites P0001",
+        "unresolved_target": false
+      }
+    ],
+    "trace_summary": {
+      "per_layer": {
+        "1": {
+          "backward": 3,
+          "forward": 2
+        }
+      },
+      "backward_total": 3,
+      "forward_total": 2,
+      "max_depth": 1,
+      "stop_reason": [
+        "第 1 层后无新增节点（材料内引用图已穷尽）",
+        "4 个低相关节点被剪枝，未继续向下扩展"
+      ],
+      "material_gaps": [],
+      "pending_reason": [
+        "覆盖审计：Seed Work on Incremental Citation Import 声明 4 条backward，实际 3 条，缺 1 条（$case.json/crossref_response/message）",
+        "覆盖审计：Seed Work on Incremental Citation Import 声明 3 条forward，实际 2 条，缺 1 条（$case.json/crossref_response/message）",
+        "覆盖审计：Seed Work on Incremental Citation Import 声明 3 条forward，实际 2 条，缺 1 条（$case.json/europepmc_citations）"
+      ]
+    },
+    "papers": [
+      {
+        "id": "P0001",
+        "title": "Seed Work on Incremental Citation Import",
+        "doi": "10.9000/cr.2024.100",
+        "year": "2024",
+        "first_author": "doe",
+        "venue": "",
+        "depth": 0,
+        "relevance": 1.0,
+        "unresolved": false,
+        "source_refs": [
+          "case.json:$case/seed"
+        ]
+      },
+      {
+        "id": "P0002",
+        "title": "Structured Reference Example",
+        "doi": "10.9000/cr.2019.010",
+        "year": "2019",
+        "first_author": "smith",
+        "venue": "journal of structured records",
+        "depth": 1,
+        "relevance": 0.0,
+        "unresolved": false,
+        "source_refs": [
+          "case.json:$case/crossref_response/message/reference[0]"
+        ]
+      },
+      {
+        "id": "P0003",
+        "title": "An Unstructured Reference Without DOI",
+        "doi": "",
+        "year": "2020",
+        "first_author": "k",
+        "venue": "journal of free text",
+        "depth": 1,
+        "relevance": 0.0,
+        "unresolved": false,
+        "source_refs": [
+          "case.json:$case/crossref_response/message/reference[1]"
+        ]
+      },
+      {
+        "id": "P0004",
+        "title": "中文参考文献示例:稀疏检索中的引用追踪",
+        "doi": "",
+        "year": "2021",
+        "first_author": "q",
+        "venue": "",
+        "depth": 1,
+        "relevance": 0.0,
+        "unresolved": false,
+        "source_refs": [
+          "case.json:$case/crossref_response/message/reference[2]"
+        ]
+      },
+      {
+        "id": "P0005",
+        "title": "A Later Improvement Of The Seed",
+        "doi": "10.9000/cr.2025.001",
+        "year": "2025",
+        "first_author": "b",
+        "venue": "",
+        "depth": 1,
+        "relevance": 0.333,
+        "unresolved": false,
+        "source_refs": [
+          "case.json:$case/europepmc_citations/citationList/citation[0]"
+        ]
+      },
+      {
+        "id": "P0006",
+        "title": "A Critical Reassessment",
+        "doi": "10.9000/cr.2026.002",
+        "year": "2026",
+        "first_author": "c",
+        "venue": "",
+        "depth": 1,
+        "relevance": 0.0,
+        "unresolved": false,
+        "source_refs": [
+          "case.json:$case/europepmc_citations/citationList/citation[1]"
+        ]
+      }
+    ],
+    "duplicates": [],
+    "paths": [
+      {
+        "target_id": "P0002",
+        "target_title": "Structured Reference Example",
+        "depth": 1,
+        "kind": "directed",
+        "note": "全部沿后向参考文献向下可达",
+        "hops": [
+          {
+            "from_id": "P0001",
+            "from_title": "Seed Work on Incremental Citation Import",
+            "to_id": "P0002",
+            "to_title": "Structured Reference Example",
+            "step_kind": "cites",
+            "traversal": "backward",
+            "citation_direction": "P0001 cites P0002",
+            "citation_direction_label": "cites",
+            "source": "case.json",
+            "source_locator": "$case/crossref_response/message/reference[0]",
+            "evidence": "reference[0] 出现在当前文献的参考文献列表（后向方向）"
+          }
+        ]
+      },
+      {
+        "target_id": "P0003",
+        "target_title": "An Unstructured Reference Without DOI",
+        "depth": 1,
+        "kind": "directed",
+        "note": "全部沿后向参考文献向下可达",
+        "hops": [
+          {
+            "from_id": "P0001",
+            "from_title": "Seed Work on Incremental Citation Import",
+            "to_id": "P0003",
+            "to_title": "An Unstructured Reference Without DOI",
+            "step_kind": "cites",
+            "traversal": "backward",
+            "citation_direction": "P0001 cites P0003",
+            "citation_direction_label": "cites",
+            "source": "case.json",
+            "source_locator": "$case/crossref_response/message/reference[1]",
+            "evidence": "reference[1] 出现在当前文献的参考文献列表（后向方向）"
+          }
+        ]
+      },
+      {
+        "target_id": "P0004",
+        "target_title": "中文参考文献示例:稀疏检索中的引用追踪",
+        "depth": 1,
+        "kind": "directed",
+        "note": "全部沿后向参考文献向下可达",
+        "hops": [
+          {
+            "from_id": "P0001",
+            "from_title": "Seed Work on Incremental Citation Import",
+            "to_id": "P0004",
+            "to_title": "中文参考文献示例:稀疏检索中的引用追踪",
+            "step_kind": "cites",
+            "traversal": "backward",
+            "citation_direction": "P0001 cites P0004",
+            "citation_direction_label": "cites",
+            "source": "case.json",
+            "source_locator": "$case/crossref_response/message/reference[2]",
+            "evidence": "reference[2] 出现在当前文献的参考文献列表（后向方向）"
+          }
+        ]
+      },
+      {
+        "target_id": "P0005",
+        "target_title": "A Later Improvement Of The Seed",
+        "depth": 1,
+        "kind": "mixed_direction",
+        "note": "需要至少一次前向（施引）走法才能到达，属间接可达",
+        "hops": [
+          {
+            "from_id": "P0001",
+            "from_title": "Seed Work on Incremental Citation Import",
+            "to_id": "P0005",
+            "to_title": "A Later Improvement Of The Seed",
+            "step_kind": "cited_by",
+            "traversal": "forward",
+            "citation_direction": "P0005 cites P0001",
+            "citation_direction_label": "cites",
+            "source": "case.json",
+            "source_locator": "$case/europepmc_citations/citationList/citation[0]",
+            "evidence": "citation[0] 表明该文献引用了当前文献（施引方向）"
+          }
+        ]
+      },
+      {
+        "target_id": "P0006",
+        "target_title": "A Critical Reassessment",
+        "depth": 1,
+        "kind": "mixed_direction",
+        "note": "需要至少一次前向（施引）走法才能到达，属间接可达",
+        "hops": [
+          {
+            "from_id": "P0001",
+            "from_title": "Seed Work on Incremental Citation Import",
+            "to_id": "P0006",
+            "to_title": "A Critical Reassessment",
+            "step_kind": "cited_by",
+            "traversal": "forward",
+            "citation_direction": "P0006 cites P0001",
+            "citation_direction_label": "cites",
+            "source": "case.json",
+            "source_locator": "$case/europepmc_citations/citationList/citation[1]",
+            "evidence": "citation[1] 表明该文献引用了当前文献（施引方向）"
+          }
+        ]
+      }
+    ],
+    "identity_conflicts": [],
+    "merge_records": [],
+    "identity_merge_evidence": [],
+    "related_works": [
+      {
+        "paper_a": "P0002",
+        "paper_a_title": "Structured Reference Example",
+        "paper_a_doi": "10.9000/cr.2019.010",
+        "paper_b": "P0003",
+        "paper_b_title": "An Unstructured Reference Without DOI",
+        "paper_b_doi": "",
+        "relation_to_seed": "associated",
+        "score": 2.0,
+        "signals": [
+          {
+            "signal": "co_citation",
+            "label": "共被引（同一批文献同时引用了这两篇）",
+            "evidence": [
+              "P0001"
+            ],
+            "detail": "1 篇共同施引文献：Seed Work on Incremental Citation Import"
+          }
+        ],
+        "why": "共被引（同一批文献同时引用了这两篇）",
+        "depth_a": 1,
+        "depth_b": 1,
+        "topic_relevance": 0.0
+      },
+      {
+        "paper_a": "P0002",
+        "paper_a_title": "Structured Reference Example",
+        "paper_a_doi": "10.9000/cr.2019.010",
+        "paper_b": "P0004",
+        "paper_b_title": "中文参考文献示例:稀疏检索中的引用追踪",
+        "paper_b_doi": "",
+        "relation_to_seed": "associated",
+        "score": 2.0,
+        "signals": [
+          {
+            "signal": "co_citation",
+            "label": "共被引（同一批文献同时引用了这两篇）",
+            "evidence": [
+              "P0001"
+            ],
+            "detail": "1 篇共同施引文献：Seed Work on Incremental Citation Import"
+          }
+        ],
+        "why": "共被引（同一批文献同时引用了这两篇）",
+        "depth_a": 1,
+        "depth_b": 1,
+        "topic_relevance": 0.0
+      },
+      {
+        "paper_a": "P0003",
+        "paper_a_title": "An Unstructured Reference Without DOI",
+        "paper_a_doi": "",
+        "paper_b": "P0004",
+        "paper_b_title": "中文参考文献示例:稀疏检索中的引用追踪",
+        "paper_b_doi": "",
+        "relation_to_seed": "associated",
+        "score": 2.0,
+        "signals": [
+          {
+            "signal": "co_citation",
+            "label": "共被引（同一批文献同时引用了这两篇）",
+            "evidence": [
+              "P0001"
+            ],
+            "detail": "1 篇共同施引文献：Seed Work on Incremental Citation Import"
+          }
+        ],
+        "why": "共被引（同一批文献同时引用了这两篇）",
+        "depth_a": 1,
+        "depth_b": 1,
+        "topic_relevance": 0.0
+      },
+      {
+        "paper_a": "P0005",
+        "paper_a_title": "A Later Improvement Of The Seed",
+        "paper_a_doi": "10.9000/cr.2025.001",
+        "paper_b": "P0006",
+        "paper_b_title": "A Critical Reassessment",
+        "paper_b_doi": "10.9000/cr.2026.002",
+        "relation_to_seed": "associated",
+        "score": 2.0,
+        "signals": [
+          {
+            "signal": "bibliographic_coupling",
+            "label": "文献耦合（两篇共享同一批参考文献）",
+            "evidence": [
+              "P0001"
+            ],
+            "detail": "1 篇共同参考文献：Seed Work on Incremental Citation Import"
+          }
+        ],
+        "why": "文献耦合（两篇共享同一批参考文献）",
+        "depth_a": 1,
+        "depth_b": 1,
+        "topic_relevance": 0.0
+      }
+    ],
+    "citation_network": {
+      "available": true,
+      "node_count": 6,
+      "edge_count": 5,
+      "foundational_nodes": [
+        {
+          "id": "P0002",
+          "title": "Structured Reference Example",
+          "in_degree_in_graph": 1,
+          "depth": 1
+        },
+        {
+          "id": "P0003",
+          "title": "An Unstructured Reference Without DOI",
+          "in_degree_in_graph": 1,
+          "depth": 1
+        },
+        {
+          "id": "P0004",
+          "title": "中文参考文献示例:稀疏检索中的引用追踪",
+          "in_degree_in_graph": 1,
+          "depth": 1
+        },
+        {
+          "id": "P0005",
+          "title": "A Later Improvement Of The Seed",
+          "in_degree_in_graph": 0,
+          "depth": 1
+        },
+        {
+          "id": "P0006",
+          "title": "A Critical Reassessment",
+          "in_degree_in_graph": 0,
+          "depth": 1
+        }
+      ],
+      "bridge_nodes": [],
+      "recent_hotspots": [
+        {
+          "id": "P0006",
+          "title": "A Critical Reassessment",
+          "year": "2026"
+        },
+        {
+          "id": "P0005",
+          "title": "A Later Improvement Of The Seed",
+          "year": "2025"
+        },
+        {
+          "id": "P0004",
+          "title": "中文参考文献示例:稀疏检索中的引用追踪",
+          "year": "2021"
+        },
+        {
+          "id": "P0003",
+          "title": "An Unstructured Reference Without DOI",
+          "year": "2020"
+        },
+        {
+          "id": "P0002",
+          "title": "Structured Reference Example",
+          "year": "2019"
+        }
+      ],
+      "components": [
+        {
+          "size": 6,
+          "nodes": [
+            "P0001",
+            "P0002",
+            "P0003",
+            "P0004",
+            "P0005",
+            "P0006"
+          ],
+          "contains_seed": true
+        }
+      ],
+      "isolated_component_warning": "",
+      "reading": "奠基性节点=图内被引最多；桥接=被多个节点共用；热点=年份最新"
+    },
+    "aspect_coverage": [
+      {
+        "aspect": "forward_backward_trace",
+        "status": "checked_findings",
+        "count": 2,
+        "backward_edges": 3,
+        "forward_edges": 2,
+        "summary": "后向 3 条 / 前向 2 条，按 1 层扩展"
+      },
+      {
+        "aspect": "related_discovery",
+        "status": "checked_findings",
+        "count": 4,
+        "summary": "共被引/文献耦合/作者/主题四类信号命中 4 对关联文献（另有 0 对为直接引用）"
+      },
+      {
+        "aspect": "citation_network",
+        "status": "checked_no_issue",
+        "count": 5,
+        "summary": "节点 6 / 边 5；奠基性节点 5，桥接 0，热点 5"
+      },
+      {
+        "aspect": "path_explanation",
+        "status": "checked_findings",
+        "count": 5,
+        "summary": "5 条种子→远端路径，其中纯后向 3 条"
+      },
+      {
+        "aspect": "dedup_identity",
+        "status": "checked_no_issue",
+        "count": 0,
+        "summary": "0 个重复/版本组，未发现冲突"
+      }
+    ],
+    "material_gaps": [],
+    "run_status": {
+      "state": "success",
+      "reason": null
+    },
+    "verdict": "complete",
+    "verdict_basis": "覆盖 5/5 个方向；边表 5 条全部带 source_ref；无阻塞性缺口",
+    "report": "从种子「Seed Work on Incremental Citation Import」出发：后向 3 条 / 前向 2 条引用边，覆盖 6 篇文献（1 层）；去重/版本组 0 个，关联文献对 4 对，可解释路径 5 条；状态 success",
+    "verification_summary": {
+      "edges_total": 5,
+      "edges_with_quote": 5,
+      "edges_with_identifier": 3,
+      "edges_fully_verifiable": 5,
+      "edges_unverifiable": 0,
+      "papers_total": 6,
+      "papers_with_external_id": 4,
+      "papers_with_any_id": 6,
+      "verifiable_share": 1.0
+    },
+    "coverage_audit_summary": {
+      "count_claims": 3,
+      "declared_total": 10,
+      "parsed_total": 7,
+      "missing_total": 3,
+      "covered_claims": 0,
+      "partial_claims": 3,
+      "declared_import_states": 1
+    },
+    "recall_probe": {
+      "available": true,
+      "curve": [
+        {
+          "max_hops": 1,
+          "nodes_reached": 6,
+          "edges_covered": 5,
+          "edges_outside_reach": 0,
+          "paths": 5,
+          "pruned": 0,
+          "edges_with_resolvable_target": 5,
+          "marginal_nodes": 6,
+          "marginal_edges": 5,
+          "elapsed_ms": 3
+        },
+        {
+          "max_hops": 2,
+          "nodes_reached": 6,
+          "edges_covered": 5,
+          "edges_outside_reach": 0,
+          "paths": 5,
+          "pruned": 4,
+          "edges_with_resolvable_target": 5,
+          "marginal_nodes": 0,
+          "marginal_edges": 0,
+          "elapsed_ms": 3
+        },
+        {
+          "max_hops": 3,
+          "nodes_reached": 6,
+          "edges_covered": 5,
+          "edges_outside_reach": 0,
+          "paths": 5,
+          "pruned": 4,
+          "edges_with_resolvable_target": 5,
+          "marginal_nodes": 0,
+          "marginal_edges": 0,
+          "elapsed_ms": 2
+        }
+      ],
+      "recommendation": "第 3 层相对上一层新增 0 条边、0 个节点（已收敛，再多一层无收益）",
+      "note": "探针在 deepcopy 上重跑 analyze，不改变正式结果；用于证明默认层数的取舍（新增有效边 vs 运行成本），而不是靠文字声称。"
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "c-01",
+      "text": "种子被识别为「Seed Work on Incremental Citation Import」（DOI 10.9000/cr.2024.100），匹配依据：10.9000/cr.2024.100",
+      "kind": "reported",
+      "source_id": "P0001",
+      "location": "case.json:$case/seed",
+      "evidence": [
+        {
+          "source_ref": "case.json:$case/seed"
+        }
+      ]
+    },
+    {
+      "claim_id": "c-edge-01",
+      "text": "Seed Work on Incremental Citation Import 引用 Structured Reference Example（backward，第 1 层）",
+      "kind": "reported",
+      "source_id": "E-P0001-P0002",
+      "location": "case.json:$case/crossref_response/message/reference[0]",
+      "evidence": [
+        {
+          "source_ref": "case.json:$case/crossref_response/message/reference[0]",
+          "detail": "reference[0] 出现在当前文献的参考文献列表（后向方向）"
+        }
+      ]
+    },
+    {
+      "claim_id": "c-edge-02",
+      "text": "Seed Work on Incremental Citation Import 引用 An Unstructured Reference Without DOI（backward，第 1 层）",
+      "kind": "reported",
+      "source_id": "E-P0001-P0003",
+      "location": "case.json:$case/crossref_response/message/reference[1]",
+      "evidence": [
+        {
+          "source_ref": "case.json:$case/crossref_response/message/reference[1]",
+          "detail": "reference[1] 出现在当前文献的参考文献列表（后向方向）"
+        }
+      ]
+    },
+    {
+      "claim_id": "c-edge-03",
+      "text": "Seed Work on Incremental Citation Import 引用 中文参考文献示例:稀疏检索中的引用追踪（backward，第 1 层）",
+      "kind": "reported",
+      "source_id": "E-P0001-P0004",
+      "location": "case.json:$case/crossref_response/message/reference[2]",
+      "evidence": [
+        {
+          "source_ref": "case.json:$case/crossref_response/message/reference[2]",
+          "detail": "reference[2] 出现在当前文献的参考文献列表（后向方向）"
+        }
+      ]
+    },
+    {
+      "claim_id": "c-edge-04",
+      "text": "A Later Improvement Of The Seed 引用 Seed Work on Incremental Citation Import（forward，第 1 层）",
+      "kind": "reported",
+      "source_id": "E-P0005-P0001",
+      "location": "case.json:$case/europepmc_citations/citationList/citation[0]",
+      "evidence": [
+        {
+          "source_ref": "case.json:$case/europepmc_citations/citationList/citation[0]",
+          "detail": "citation[0] 表明该文献引用了当前文献（施引方向）"
+        }
+      ]
+    },
+    {
+      "claim_id": "c-edge-05",
+      "text": "A Critical Reassessment 引用 Seed Work on Incremental Citation Import（forward，第 1 层）",
+      "kind": "reported",
+      "source_id": "E-P0006-P0001",
+      "location": "case.json:$case/europepmc_citations/citationList/citation[1]",
+      "evidence": [
+        {
+          "source_ref": "case.json:$case/europepmc_citations/citationList/citation[1]",
+          "detail": "citation[1] 表明该文献引用了当前文献（施引方向）"
+        }
+      ]
+    },
+    {
+      "claim_id": "c-assoc-01",
+      "text": "「Structured Reference Example」与「An Unstructured Reference Without DOI」为同脉络平行工作：共被引（同一批文献同时引用了这两篇）",
+      "kind": "derived",
+      "source_id": "P0002+P0003",
+      "location": "associations.csv",
+      "evidence": [
+        {
+          "signal": "co_citation",
+          "label": "共被引（同一批文献同时引用了这两篇）",
+          "evidence": [
+            "P0001"
+          ],
+          "detail": "1 篇共同施引文献：Seed Work on Incremental Citation Import"
+        }
+      ]
+    },
+    {
+      "claim_id": "c-assoc-02",
+      "text": "「Structured Reference Example」与「中文参考文献示例:稀疏检索中的引用追踪」为同脉络平行工作：共被引（同一批文献同时引用了这两篇）",
+      "kind": "derived",
+      "source_id": "P0002+P0004",
+      "location": "associations.csv",
+      "evidence": [
+        {
+          "signal": "co_citation",
+          "label": "共被引（同一批文献同时引用了这两篇）",
+          "evidence": [
+            "P0001"
+          ],
+          "detail": "1 篇共同施引文献：Seed Work on Incremental Citation Import"
+        }
+      ]
+    },
+    {
+      "claim_id": "c-assoc-03",
+      "text": "「An Unstructured Reference Without DOI」与「中文参考文献示例:稀疏检索中的引用追踪」为同脉络平行工作：共被引（同一批文献同时引用了这两篇）",
+      "kind": "derived",
+      "source_id": "P0003+P0004",
+      "location": "associations.csv",
+      "evidence": [
+        {
+          "signal": "co_citation",
+          "label": "共被引（同一批文献同时引用了这两篇）",
+          "evidence": [
+            "P0001"
+          ],
+          "detail": "1 篇共同施引文献：Seed Work on Incremental Citation Import"
+        }
+      ]
+    },
+    {
+      "claim_id": "c-assoc-04",
+      "text": "「A Later Improvement Of The Seed」与「A Critical Reassessment」为同脉络平行工作：文献耦合（两篇共享同一批参考文献）",
+      "kind": "derived",
+      "source_id": "P0005+P0006",
+      "location": "associations.csv",
+      "evidence": [
+        {
+          "signal": "bibliographic_coupling",
+          "label": "文献耦合（两篇共享同一批参考文献）",
+          "evidence": [
+            "P0001"
+          ],
+          "detail": "1 篇共同参考文献：Seed Work on Incremental Citation Import"
+        }
+      ]
+    }
+  ],
+  "changelog": [
+    {
+      "step": "ingest",
+      "action": "解析输入",
+      "detail": "papers=6 edges=5 materials=0"
+    },
+    {
+      "step": "analyze",
+      "action": "方向感知扩展与关联发现",
+      "detail": "depth=1 paths=5 assoc=4"
+    },
+    {
+      "step": "dedup",
+      "action": "去重与版本合并（只标记）",
+      "detail": "groups=0 conflicts=0"
+    },
+    {
+      "step": "verify",
+      "action": "证据快照 / 覆盖审计 / 召回探针",
+      "detail": "edges_verifiable=5/5; count_claims=3 missing=3; probe=on"
+    }
+  ],
+  "uncertainties": {
+    "summary": "覆盖审计：Seed Work on Incremental Citation Import 声明 4 条backward，实际 3 条，缺 1 条（$case.json/crossref_response/message）；覆盖审计：Seed Work on Incremental Citation Import 声明 3 条forward，实际 2 条，缺 1 条（$case.json/crossref_response/message）；覆盖审计：Seed Work on Incremental Citation Import 声明 3 条forward，实际 2 条，缺 1 条（$case.json/europepmc_citations）",
+    "items": [
+      "覆盖审计：Seed Work on Incremental Citation Import 声明 4 条backward，实际 3 条，缺 1 条（$case.json/crossref_response/message）",
+      "覆盖审计：Seed Work on Incremental Citation Import 声明 3 条forward，实际 2 条，缺 1 条（$case.json/crossref_response/message）",
+      "覆盖审计：Seed Work on Incremental Citation Import 声明 3 条forward，实际 2 条，缺 1 条（$case.json/europepmc_citations）"
+    ],
+    "human_review": []
+  },
+  "verification": {
+    "case_id": "example-crossref-epmc",
+    "generated_by": "citlib.verify/v1.1.0",
+    "deterministic": false,
+    "replay": {
+      "command": "python3 /skills/weekly-skill/scripts/q04_track.py --case /input/case.json --input /input --out /app/output",
+      "note": "同一输入 + 同一 Skill 版本可重放；--deterministic 时输出字节级一致"
+    },
+    "inputs": {
+      "case_sha256": "752263b0d2fbcde1a376509fe128c5df4675e8f9d2d97084fea620eb9baeff0a",
+      "materials": [
+        {
+          "source": "case.json",
+          "file": "case.json",
+          "bytes": 2139,
+          "sha256": "752263b0d2fbcde1a376509fe128c5df4675e8f9d2d97084fea620eb9baeff0a"
+        }
+      ]
+    },
+    "summary": {
+      "edges_total": 5,
+      "edges_with_quote": 5,
+      "edges_with_identifier": 3,
+      "edges_fully_verifiable": 5,
+      "edges_unverifiable": 0,
+      "papers_total": 6,
+      "papers_with_external_id": 4,
+      "papers_with_any_id": 6,
+      "verifiable_share": 1.0
+    },
+    "edges": [
+      {
+        "edge_id": "E-P0001-P0002",
+        "citation_direction": "P0001 cites P0002",
+        "from_id": "P0001",
+        "from_title": "Seed Work on Incremental Citation Import",
+        "to_id": "P0002",
+        "to_title": "Structured Reference Example",
+        "from_identifiers": {
+          "doi": "10.9000/cr.2024.100",
+          "doi_url": "https://doi.org/10.9000/cr.2024.100"
+        },
+        "to_identifiers": {
+          "doi": "10.9000/cr.2019.010",
+          "doi_url": "https://doi.org/10.9000/cr.2019.010",
+          "input_ids": [
+            "r1"
+          ]
+        },
+        "verifiable_id": "https://doi.org/10.9000/cr.2019.010",
+        "has_external_id": true,
+        "source": "case.json",
+        "source_locator": "$case/crossref_response/message/reference[0]",
+        "quote": "{\"DOI\": \"10.9000/cr.2019.010\", \"article-title\": \"Structured Reference Example\", \"author\": \"Smith, A.\", \"container-title\": \"Journal of Structured Records\", \"key\": \"r1\", \"year\": 2019}",
+        "quote_method": "json-record",
+        "source_sha256": "752263b0d2fbcde1a376509fe128c5df4675e8f9d2d97084fea620eb9baeff0a",
+        "verifiable": true
+      },
+      {
+        "edge_id": "E-P0001-P0003",
+        "citation_direction": "P0001 cites P0003",
+        "from_id": "P0001",
+        "from_title": "Seed Work on Incremental Citation Import",
+        "to_id": "P0003",
+        "to_title": "An Unstructured Reference Without DOI",
+        "from_identifiers": {
+          "doi": "10.9000/cr.2024.100",
+          "doi_url": "https://doi.org/10.9000/cr.2024.100"
+        },
+        "to_identifiers": {
+          "input_ids": [
+            "r2"
+          ]
+        },
+        "verifiable_id": "id:r2",
+        "has_external_id": false,
+        "source": "case.json",
+        "source_locator": "$case/crossref_response/message/reference[1]",
+        "quote": "{\"key\": \"r2\", \"unstructured\": \"Lee K, Park M. An Unstructured Reference Without DOI. Journal of Free Text. 2020;12(3):33-45.\"}",
+        "quote_method": "json-record",
+        "source_sha256": "752263b0d2fbcde1a376509fe128c5df4675e8f9d2d97084fea620eb9baeff0a",
+        "verifiable": true
+      },
+      {
+        "edge_id": "E-P0001-P0004",
+        "citation_direction": "P0001 cites P0004",
+        "from_id": "P0001",
+        "from_title": "Seed Work on Incremental Citation Import",
+        "to_id": "P0004",
+        "to_title": "中文参考文献示例:稀疏检索中的引用追踪",
+        "from_identifiers": {
+          "doi": "10.9000/cr.2024.100",
+          "doi_url": "https://doi.org/10.9000/cr.2024.100"
+        },
+        "to_identifiers": {
+          "input_ids": [
+            "r3"
+          ]
+        },
+        "verifiable_id": "id:r3",
+        "has_external_id": false,
+        "source": "case.json",
+        "source_locator": "$case/crossref_response/message/reference[2]",
+        "quote": "{\"key\": \"r3\", \"unstructured\": \"Wang Q, Li M. 中文参考文献示例:稀疏检索中的引用追踪. 情报学报. 2021;40(2):123-135.\"}",
+        "quote_method": "json-record",
+        "source_sha256": "752263b0d2fbcde1a376509fe128c5df4675e8f9d2d97084fea620eb9baeff0a",
+        "verifiable": true
+      },
+      {
+        "edge_id": "E-P0005-P0001",
+        "citation_direction": "P0005 cites P0001",
+        "from_id": "P0005",
+        "from_title": "A Later Improvement Of The Seed",
+        "to_id": "P0001",
+        "to_title": "Seed Work on Incremental Citation Import",
+        "from_identifiers": {
+          "doi": "10.9000/cr.2025.001",
+          "doi_url": "https://doi.org/10.9000/cr.2025.001",
+          "input_ids": [
+            "C1"
+          ]
+        },
+        "to_identifiers": {
+          "doi": "10.9000/cr.2024.100",
+          "doi_url": "https://doi.org/10.9000/cr.2024.100"
+        },
+        "verifiable_id": "https://doi.org/10.9000/cr.2024.100",
+        "has_external_id": true,
+        "source": "case.json",
+        "source_locator": "$case/europepmc_citations/citationList/citation[0]",
+        "quote": "{\"authorString\": \"Alpha B\", \"doi\": \"10.9000/cr.2025.001\", \"id\": \"C1\", \"pubYear\": \"2025\", \"title\": \"A Later Improvement Of The Seed\"}",
+        "quote_method": "json-record",
+        "source_sha256": "752263b0d2fbcde1a376509fe128c5df4675e8f9d2d97084fea620eb9baeff0a",
+        "verifiable": true
+      },
+      {
+        "edge_id": "E-P0006-P0001",
+        "citation_direction": "P0006 cites P0001",
+        "from_id": "P0006",
+        "from_title": "A Critical Reassessment",
+        "to_id": "P0001",
+        "to_title": "Seed Work on Incremental Citation Import",
+        "from_identifiers": {
+          "doi": "10.9000/cr.2026.002",
+          "doi_url": "https://doi.org/10.9000/cr.2026.002",
+          "input_ids": [
+            "C2"
+          ]
+        },
+        "to_identifiers": {
+          "doi": "10.9000/cr.2024.100",
+          "doi_url": "https://doi.org/10.9000/cr.2024.100"
+        },
+        "verifiable_id": "https://doi.org/10.9000/cr.2024.100",
+        "has_external_id": true,
+        "source": "case.json",
+        "source_locator": "$case/europepmc_citations/citationList/citation[1]",
+        "quote": "{\"authorString\": \"Beta C\", \"doi\": \"10.9000/cr.2026.002\", \"id\": \"C2\", \"pubYear\": \"2026\", \"title\": \"A Critical Reassessment\"}",
+        "quote_method": "json-record",
+        "source_sha256": "752263b0d2fbcde1a376509fe128c5df4675e8f9d2d97084fea620eb9baeff0a",
+        "verifiable": true
+      }
+    ],
+    "papers": [
+      {
+        "id": "P0001",
+        "title": "Seed Work on Incremental Citation Import",
+        "identifiers": {
+          "doi": "10.9000/cr.2024.100",
+          "doi_url": "https://doi.org/10.9000/cr.2024.100"
+        },
+        "verifiable_id": "https://doi.org/10.9000/cr.2024.100",
+        "raw_reference": "",
+        "parse_rule": "",
+        "source_refs": [
+          "case.json:$case/seed"
+        ],
+        "unresolved": false
+      },
+      {
+        "id": "P0002",
+        "title": "Structured Reference Example",
+        "identifiers": {
+          "doi": "10.9000/cr.2019.010",
+          "doi_url": "https://doi.org/10.9000/cr.2019.010",
+          "input_ids": [
+            "r1"
+          ]
+        },
+        "verifiable_id": "https://doi.org/10.9000/cr.2019.010",
+        "raw_reference": "",
+        "parse_rule": "",
+        "source_refs": [
+          "case.json:$case/crossref_response/message/reference[0]"
+        ],
+        "unresolved": false
+      },
+      {
+        "id": "P0003",
+        "title": "An Unstructured Reference Without DOI",
+        "identifiers": {
+          "input_ids": [
+            "r2"
+          ]
+        },
+        "verifiable_id": "id:r2",
+        "raw_reference": "Lee K, Park M. An Unstructured Reference Without DOI. Journal of Free Text. 2020;12(3):33-45.",
+        "parse_rule": "author-first-segment",
+        "source_refs": [
+          "case.json:$case/crossref_response/message/reference[1]"
+        ],
+        "unresolved": false
+      },
+      {
+        "id": "P0004",
+        "title": "中文参考文献示例:稀疏检索中的引用追踪",
+        "identifiers": {
+          "input_ids": [
+            "r3"
+          ]
+        },
+        "verifiable_id": "id:r3",
+        "raw_reference": "Wang Q, Li M. 中文参考文献示例:稀疏检索中的引用追踪. 情报学报. 2021;40(2):123-135.",
+        "parse_rule": "author-first-segment",
+        "source_refs": [
+          "case.json:$case/crossref_response/message/reference[2]"
+        ],
+        "unresolved": false
+      },
+      {
+        "id": "P0005",
+        "title": "A Later Improvement Of The Seed",
+        "identifiers": {
+          "doi": "10.9000/cr.2025.001",
+          "doi_url": "https://doi.org/10.9000/cr.2025.001",
+          "input_ids": [
+            "C1"
+          ]
+        },
+        "verifiable_id": "https://doi.org/10.9000/cr.2025.001",
+        "raw_reference": "",
+        "parse_rule": "",
+        "source_refs": [
+          "case.json:$case/europepmc_citations/citationList/citation[0]"
+        ],
+        "unresolved": false
+      },
+      {
+        "id": "P0006",
+        "title": "A Critical Reassessment",
+        "identifiers": {
+          "doi": "10.9000/cr.2026.002",
+          "doi_url": "https://doi.org/10.9000/cr.2026.002",
+          "input_ids": [
+            "C2"
+          ]
+        },
+        "verifiable_id": "https://doi.org/10.9000/cr.2026.002",
+        "raw_reference": "",
+        "parse_rule": "",
+        "source_refs": [
+          "case.json:$case/europepmc_citations/citationList/citation[1]"
+        ],
+        "unresolved": false
+      }
+    ],
+    "unverifiable": [],
+    "how_to_recheck": [
+      "1. 取 verification.json 任一条 edge → 打开 source 文件（inputs.materials 的 sha256 即当时快照），按 source_locator 定位",
+      "2. quote 字段是该定位处的原文片段（JSON 记录序列化或原始行），可直接对照",
+      "3. to_identifiers.doi_url 可在 doi.org 独立解析；无 DOI 的条目只给输入内 id，不补造",
+      "4. edges_total 与 edges.csv 行数、metrics.edges_total 三者应一致"
+    ]
+  },
+  "coverage_audit": {
+    "case_id": "example-crossref-epmc",
+    "summary": {
+      "count_claims": 3,
+      "declared_total": 10,
+      "parsed_total": 7,
+      "missing_total": 3,
+      "covered_claims": 0,
+      "partial_claims": 3,
+      "declared_import_states": 1
+    },
+    "rows": [
+      {
+        "owner_id": "P0001",
+        "owner": "Seed Work on Incremental Citation Import",
+        "match_basis": "identifiers",
+        "kind": "backward",
+        "declared": 4,
+        "parsed_edges": 3,
+        "missing": 1,
+        "status": "partial",
+        "declared_at": "$case.json/crossref_response/message",
+        "source": "case.json",
+        "reason": "材料声明 4 条参考文献，实际抽出 3 条边；缺 1 条，未补造（见 material_gaps）"
+      },
+      {
+        "owner_id": "P0001",
+        "owner": "Seed Work on Incremental Citation Import",
+        "match_basis": "identifiers",
+        "kind": "forward",
+        "declared": 3,
+        "parsed_edges": 2,
+        "missing": 1,
+        "status": "partial",
+        "declared_at": "$case.json/crossref_response/message",
+        "source": "case.json",
+        "reason": "材料声明 3 条施引记录，实际抽出 2 条边；缺 1 条，未补造（见 material_gaps）"
+      },
+      {
+        "owner_id": "P0001",
+        "owner": "Seed Work on Incremental Citation Import",
+        "match_basis": "identifiers",
+        "kind": "forward",
+        "declared": 3,
+        "parsed_edges": 2,
+        "missing": 1,
+        "status": "partial",
+        "declared_at": "$case.json/europepmc_citations",
+        "source": "case.json",
+        "reason": "材料声明 3 条施引记录，实际抽出 2 条边；缺 1 条，未补造（见 material_gaps）"
+      }
+    ],
+    "import_states": [
+      {
+        "locator": "$case.json/crossref_response/message",
+        "key": "import_state",
+        "value": "incremental_partial_batch_2_of_3"
+      }
+    ],
+    "note": "声明计数来自材料自带的 reference-count / is-referenced-by-count / hitCount 等字段；只比较、不补齐：缺的条目写进 material_gaps 与 uncertainties，绝不编造。"
+  },
+  "recall_probe": {
+    "available": true,
+    "baseline": {
+      "max_hops": 2,
+      "edges_total": 5,
+      "papers_total": 6
+    },
+    "curve": [
+      {
+        "max_hops": 1,
+        "nodes_reached": 6,
+        "edges_covered": 5,
+        "edges_outside_reach": 0,
+        "paths": 5,
+        "pruned": 0,
+        "edges_with_resolvable_target": 5,
+        "marginal_nodes": 6,
+        "marginal_edges": 5,
+        "elapsed_ms": 3
+      },
+      {
+        "max_hops": 2,
+        "nodes_reached": 6,
+        "edges_covered": 5,
+        "edges_outside_reach": 0,
+        "paths": 5,
+        "pruned": 4,
+        "edges_with_resolvable_target": 5,
+        "marginal_nodes": 0,
+        "marginal_edges": 0,
+        "elapsed_ms": 3
+      },
+      {
+        "max_hops": 3,
+        "nodes_reached": 6,
+        "edges_covered": 5,
+        "edges_outside_reach": 0,
+        "paths": 5,
+        "pruned": 4,
+        "edges_with_resolvable_target": 5,
+        "marginal_nodes": 0,
+        "marginal_edges": 0,
+        "elapsed_ms": 2
+      }
+    ],
+    "recommendation": "第 3 层相对上一层新增 0 条边、0 个节点（已收敛，再多一层无收益）",
+    "note": "探针在 deepcopy 上重跑 analyze，不改变正式结果；用于证明默认层数的取舍（新增有效边 vs 运行成本），而不是靠文字声称。"
+  },
+  "identity_conflicts": [],
+  "merge_records": [],
+  "status_reasons": [],
+  "contract": {
+    "fields": {
+      "case_id": {
+        "mapped_to": "case_id",
+        "mode": "already_present"
+      },
+      "status": {
+        "mapped_to": "status",
+        "mode": "already_present"
+      },
+      "result": {
+        "mapped_to": "result",
+        "mode": "already_present"
+      },
+      "claims": {
+        "mapped_to": "claims",
+        "mode": "already_present"
+      },
+      "uncertainties": {
+        "mapped_to": "uncertainties",
+        "mode": "already_present"
+      },
+      "changelog": {
+        "mapped_to": "changelog",
+        "mode": "already_present"
+      }
+    },
+    "covered": [
+      "case_id",
+      "status",
+      "result",
+      "claims",
+      "uncertainties",
+      "changelog"
+    ],
+    "auto_filled": [],
+    "missing": [],
+    "declared": {
+      "case_id": "案例标识",
+      "status": "运行状态",
+      "result": "主结果",
+      "claims": "证据链",
+      "uncertainties": "不确定性",
+      "changelog": "变更记录"
+    }
+  }
+}

@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "entrypoint": "scripts/q04_track.py"
   },
-  "generated_at": "2026-12-05T17:02:38+00:00",
+  "generated_at": "2026-12-10T12:47:36+00:00",
   "status": "success",
   "summary": "从种子「Adaptive Token Sparsity for Long-Context Retrieval」出发：后向 2 条 / 前向 2 条引用边，覆盖 5 篇文献（1 层）；去重/版本组 1 个，关联文献对 2 对，可解释路径 4 条；状态 success",
   "seed": {
@@ -35,7 +35,10 @@
     "evidence_log": "evidence_log.json",
     "sources": "sources.json",
     "metrics": "metrics.json",
-    "run_log": "run.log"
+    "run_log": "run.log",
+    "verification": "verification.json",
+    "coverage_audit": "coverage_audit.json",
+    "recall_probe": "recall_probe.json"
   },
   "evidence": {
     "seed_resolution": {
@@ -101,8 +104,8 @@
   "notes": [],
   "errors": [],
   "checks": {
-    "passed": 8,
-    "total": 8,
+    "passed": 11,
+    "total": 11,
     "items": [
       {
         "code": "Q1",
@@ -151,6 +154,24 @@
         "title": "状态与不确定性如实",
         "ok": true,
         "detail": "status=success；reasons=无；uncertainty 0 条；errors 0 条"
+      },
+      {
+        "code": "Q9",
+        "title": "每条引用边可独立复核（标识符或原文片段）",
+        "ok": true,
+        "detail": "5 条边：5 条有原文片段，4 条目标带 DOI/PMID/arXiv/URL，0 条两者皆无（已列入 verification.unverifiable）"
+      },
+      {
+        "code": "Q10",
+        "title": "材料声明计数已逐项对账（遗漏说明）",
+        "ok": true,
+        "detail": "材料未声明 reference-count / is-referenced-by-count / hitCount，无计数可对账"
+      },
+      {
+        "code": "Q11",
+        "title": "扩展层数有可复核的召回依据",
+        "ok": true,
+        "detail": "1 层 覆盖 5 边/5 节点；2 层 覆盖 5 边/5 节点；3 层 覆盖 5 边/5 节点（第 3 层相对上一层新增 0 条边、0 个节点（已收敛，再多一层无收益））"
       }
     ]
   },
@@ -177,7 +198,7 @@
     "sources_used": 2,
     "online_calls": 0,
     "online_failures": 0,
-    "runtime_seconds": 0.018
+    "runtime_seconds": 0.035
   },
   "layers": {
     "depth_0": [
@@ -412,28 +433,6 @@
     ],
     "paths": [
       {
-        "target_id": "P0002",
-        "target_title": "Revisiting Token Sparsity for Retrieval",
-        "depth": 1,
-        "kind": "mixed_direction",
-        "note": "需要至少一次前向（施引）走法才能到达，属间接可达",
-        "hops": [
-          {
-            "from_id": "P0001",
-            "from_title": "Adaptive Token Sparsity for Long-Context Retrieval",
-            "to_id": "P0002",
-            "to_title": "Revisiting Token Sparsity for Retrieval",
-            "step_kind": "cited_by",
-            "traversal": "forward",
-            "citation_direction": "P0002 cites P0001",
-            "citation_direction_label": "cites",
-            "source": "case.json",
-            "source_locator": "$case/records/citing[0]",
-            "evidence": "citing[0] 表明该文献引用了当前文献（施引方向）"
-          }
-        ]
-      },
-      {
         "target_id": "P0003",
         "target_title": "Sparse Attention for Long Sequences",
         "depth": 1,
@@ -474,6 +473,28 @@
             "source": "case.json",
             "source_locator": "$case/records/references[1]",
             "evidence": "references[1] 出现在当前文献的参考文献列表（后向方向）"
+          }
+        ]
+      },
+      {
+        "target_id": "P0002",
+        "target_title": "Revisiting Token Sparsity for Retrieval",
+        "depth": 1,
+        "kind": "mixed_direction",
+        "note": "需要至少一次前向（施引）走法才能到达，属间接可达",
+        "hops": [
+          {
+            "from_id": "P0001",
+            "from_title": "Adaptive Token Sparsity for Long-Context Retrieval",
+            "to_id": "P0002",
+            "to_title": "Revisiting Token Sparsity for Retrieval",
+            "step_kind": "cited_by",
+            "traversal": "forward",
+            "citation_direction": "P0002 cites P0001",
+            "citation_direction_label": "cites",
+            "source": "case.json",
+            "source_locator": "$case/records/citing[0]",
+            "evidence": "citing[0] 表明该文献引用了当前文献（施引方向）"
           }
         ]
       },
@@ -657,10 +678,10 @@
           "size": 5,
           "nodes": [
             "P0001",
-            "P0003",
             "P0002",
-            "P0005",
-            "P0004"
+            "P0003",
+            "P0004",
+            "P0005"
           ],
           "contains_seed": true
         }
@@ -709,7 +730,70 @@
     },
     "verdict": "complete",
     "verdict_basis": "覆盖 5/5 个方向；边表 5 条全部带 source_ref；无阻塞性缺口",
-    "report": "从种子「Adaptive Token Sparsity for Long-Context Retrieval」出发：后向 2 条 / 前向 2 条引用边，覆盖 5 篇文献（1 层）；去重/版本组 1 个，关联文献对 2 对，可解释路径 4 条；状态 success"
+    "report": "从种子「Adaptive Token Sparsity for Long-Context Retrieval」出发：后向 2 条 / 前向 2 条引用边，覆盖 5 篇文献（1 层）；去重/版本组 1 个，关联文献对 2 对，可解释路径 4 条；状态 success",
+    "verification_summary": {
+      "edges_total": 5,
+      "edges_with_quote": 5,
+      "edges_with_identifier": 4,
+      "edges_fully_verifiable": 5,
+      "edges_unverifiable": 0,
+      "papers_total": 5,
+      "papers_with_external_id": 3,
+      "papers_with_any_id": 5,
+      "verifiable_share": 1.0
+    },
+    "coverage_audit_summary": {
+      "count_claims": 0,
+      "declared_total": 0,
+      "parsed_total": 0,
+      "missing_total": 0,
+      "covered_claims": 0,
+      "partial_claims": 0,
+      "declared_import_states": 0
+    },
+    "recall_probe": {
+      "available": true,
+      "curve": [
+        {
+          "max_hops": 1,
+          "nodes_reached": 5,
+          "edges_covered": 5,
+          "edges_outside_reach": 0,
+          "paths": 4,
+          "pruned": 0,
+          "edges_with_resolvable_target": 5,
+          "marginal_nodes": 5,
+          "marginal_edges": 5,
+          "elapsed_ms": 3
+        },
+        {
+          "max_hops": 2,
+          "nodes_reached": 5,
+          "edges_covered": 5,
+          "edges_outside_reach": 0,
+          "paths": 4,
+          "pruned": 0,
+          "edges_with_resolvable_target": 5,
+          "marginal_nodes": 0,
+          "marginal_edges": 0,
+          "elapsed_ms": 3
+        },
+        {
+          "max_hops": 3,
+          "nodes_reached": 5,
+          "edges_covered": 5,
+          "edges_outside_reach": 0,
+          "paths": 4,
+          "pruned": 0,
+          "edges_with_resolvable_target": 5,
+          "marginal_nodes": 0,
+          "marginal_edges": 0,
+          "elapsed_ms": 2
+        }
+      ],
+      "recommendation": "第 3 层相对上一层新增 0 条边、0 个节点（已收敛，再多一层无收益）",
+      "note": "探针在 deepcopy 上重跑 analyze，不改变正式结果；用于证明默认层数的取舍（新增有效边 vs 运行成本），而不是靠文字声称。"
+    }
   },
   "claims": [
     {
@@ -862,12 +946,356 @@
       "step": "dedup",
       "action": "去重与版本合并（只标记）",
       "detail": "groups=1 conflicts=0"
+    },
+    {
+      "step": "verify",
+      "action": "证据快照 / 覆盖审计 / 召回探针",
+      "detail": "edges_verifiable=5/5; count_claims=0 missing=0; probe=on"
     }
   ],
   "uncertainties": {
     "summary": "无已知不确定性",
     "items": [],
     "human_review": []
+  },
+  "verification": {
+    "case_id": "example-citation-demo",
+    "generated_by": "citlib.verify/v1.1.0",
+    "deterministic": false,
+    "replay": {
+      "command": "python3 /skills/weekly-skill/scripts/q04_track.py --case /input/case.json --input /input --out /app/output",
+      "note": "同一输入 + 同一 Skill 版本可重放；--deterministic 时输出字节级一致"
+    },
+    "inputs": {
+      "case_sha256": "928c13ae0452480aa395c6613d05fc4c65a14f962cc3af0e390877be2154909d",
+      "materials": [
+        {
+          "source": "case.json",
+          "file": "case.json",
+          "bytes": 1160,
+          "sha256": "928c13ae0452480aa395c6613d05fc4c65a14f962cc3af0e390877be2154909d"
+        }
+      ]
+    },
+    "summary": {
+      "edges_total": 5,
+      "edges_with_quote": 5,
+      "edges_with_identifier": 4,
+      "edges_fully_verifiable": 5,
+      "edges_unverifiable": 0,
+      "papers_total": 5,
+      "papers_with_external_id": 3,
+      "papers_with_any_id": 5,
+      "verifiable_share": 1.0
+    },
+    "edges": [
+      {
+        "edge_id": "E-P0002-P0003",
+        "citation_direction": "P0002 cites P0003",
+        "from_id": "P0002",
+        "from_title": "Revisiting Token Sparsity for Retrieval",
+        "to_id": "P0003",
+        "to_title": "Sparse Attention for Long Sequences",
+        "from_identifiers": {
+          "doi": "10.9999/demo.f1",
+          "doi_url": "https://doi.org/10.9999/demo.f1",
+          "input_ids": [
+            "F1"
+          ]
+        },
+        "to_identifiers": {
+          "doi": "10.9999/demo.r1",
+          "doi_url": "https://doi.org/10.9999/demo.r1",
+          "input_ids": [
+            "R1"
+          ]
+        },
+        "verifiable_id": "https://doi.org/10.9999/demo.r1",
+        "has_external_id": true,
+        "source": "case.json",
+        "source_locator": "$case/reference_graph[0]",
+        "quote": "{\"relation\": \"cites\", \"source\": \"F1\", \"target\": \"R1\"}",
+        "quote_method": "json-record",
+        "source_sha256": "928c13ae0452480aa395c6613d05fc4c65a14f962cc3af0e390877be2154909d",
+        "verifiable": true
+      },
+      {
+        "edge_id": "E-P0001-P0003",
+        "citation_direction": "P0001 cites P0003",
+        "from_id": "P0001",
+        "from_title": "Adaptive Token Sparsity for Long-Context Retrieval",
+        "to_id": "P0003",
+        "to_title": "Sparse Attention for Long Sequences",
+        "from_identifiers": {
+          "doi": "10.9999/demo.seed.001",
+          "doi_url": "https://doi.org/10.9999/demo.seed.001",
+          "input_ids": [
+            "S0"
+          ]
+        },
+        "to_identifiers": {
+          "doi": "10.9999/demo.r1",
+          "doi_url": "https://doi.org/10.9999/demo.r1",
+          "input_ids": [
+            "R1"
+          ]
+        },
+        "verifiable_id": "https://doi.org/10.9999/demo.r1",
+        "has_external_id": true,
+        "source": "case.json",
+        "source_locator": "$case/records/references[0]",
+        "quote": "{\"doi\": \"10.9999/demo.r1\", \"ref_id\": \"R1\", \"title\": \"Sparse Attention for Long Sequences\", \"year\": 2019}",
+        "quote_method": "json-record",
+        "source_sha256": "928c13ae0452480aa395c6613d05fc4c65a14f962cc3af0e390877be2154909d",
+        "verifiable": true
+      },
+      {
+        "edge_id": "E-P0001-P0004",
+        "citation_direction": "P0001 cites P0004",
+        "from_id": "P0001",
+        "from_title": "Adaptive Token Sparsity for Long-Context Retrieval",
+        "to_id": "P0004",
+        "to_title": "Token Pruning in Retrieval Models",
+        "from_identifiers": {
+          "doi": "10.9999/demo.seed.001",
+          "doi_url": "https://doi.org/10.9999/demo.seed.001",
+          "input_ids": [
+            "S0"
+          ]
+        },
+        "to_identifiers": {
+          "input_ids": [
+            "R2"
+          ]
+        },
+        "verifiable_id": "id:R2",
+        "has_external_id": false,
+        "source": "case.json",
+        "source_locator": "$case/records/references[1]",
+        "quote": "{\"doi\": null, \"ref_id\": \"R2\", \"title\": \"Token Pruning in Retrieval Models\", \"year\": 2020}",
+        "quote_method": "json-record",
+        "source_sha256": "928c13ae0452480aa395c6613d05fc4c65a14f962cc3af0e390877be2154909d",
+        "verifiable": true
+      },
+      {
+        "edge_id": "E-P0002-P0001",
+        "citation_direction": "P0002 cites P0001",
+        "from_id": "P0002",
+        "from_title": "Revisiting Token Sparsity for Retrieval",
+        "to_id": "P0001",
+        "to_title": "Adaptive Token Sparsity for Long-Context Retrieval",
+        "from_identifiers": {
+          "doi": "10.9999/demo.f1",
+          "doi_url": "https://doi.org/10.9999/demo.f1",
+          "input_ids": [
+            "F1"
+          ]
+        },
+        "to_identifiers": {
+          "doi": "10.9999/demo.seed.001",
+          "doi_url": "https://doi.org/10.9999/demo.seed.001",
+          "input_ids": [
+            "S0"
+          ]
+        },
+        "verifiable_id": "https://doi.org/10.9999/demo.seed.001",
+        "has_external_id": true,
+        "source": "case.json",
+        "source_locator": "$case/records/citing[0]",
+        "quote": "{\"doi\": \"10.9999/demo.f1\", \"node_id\": \"F1\", \"title\": \"Revisiting Token Sparsity for Retrieval\", \"year\": 2024}",
+        "quote_method": "json-record",
+        "source_sha256": "928c13ae0452480aa395c6613d05fc4c65a14f962cc3af0e390877be2154909d",
+        "verifiable": true
+      },
+      {
+        "edge_id": "E-P0005-P0001",
+        "citation_direction": "P0005 cites P0001",
+        "from_id": "P0005",
+        "from_title": "Token Pruning in Retrieval Models (extended preprint)",
+        "to_id": "P0001",
+        "to_title": "Adaptive Token Sparsity for Long-Context Retrieval",
+        "from_identifiers": {
+          "input_ids": [
+            "R2v"
+          ]
+        },
+        "to_identifiers": {
+          "doi": "10.9999/demo.seed.001",
+          "doi_url": "https://doi.org/10.9999/demo.seed.001",
+          "input_ids": [
+            "S0"
+          ]
+        },
+        "verifiable_id": "https://doi.org/10.9999/demo.seed.001",
+        "has_external_id": true,
+        "source": "case.json",
+        "source_locator": "$case/records/citing[1]",
+        "quote": "{\"doi\": null, \"node_id\": \"R2v\", \"title\": \"Token Pruning in Retrieval Models (extended preprint)\", \"year\": 2021}",
+        "quote_method": "json-record",
+        "source_sha256": "928c13ae0452480aa395c6613d05fc4c65a14f962cc3af0e390877be2154909d",
+        "verifiable": true
+      }
+    ],
+    "papers": [
+      {
+        "id": "P0001",
+        "title": "Adaptive Token Sparsity for Long-Context Retrieval",
+        "identifiers": {
+          "doi": "10.9999/demo.seed.001",
+          "doi_url": "https://doi.org/10.9999/demo.seed.001",
+          "input_ids": [
+            "S0"
+          ]
+        },
+        "verifiable_id": "https://doi.org/10.9999/demo.seed.001",
+        "raw_reference": "",
+        "parse_rule": "",
+        "source_refs": [
+          "case.json:$case/seed"
+        ],
+        "unresolved": false
+      },
+      {
+        "id": "P0002",
+        "title": "Revisiting Token Sparsity for Retrieval",
+        "identifiers": {
+          "doi": "10.9999/demo.f1",
+          "doi_url": "https://doi.org/10.9999/demo.f1",
+          "input_ids": [
+            "F1"
+          ]
+        },
+        "verifiable_id": "https://doi.org/10.9999/demo.f1",
+        "raw_reference": "",
+        "parse_rule": "",
+        "source_refs": [
+          "case.json:$case/reference_graph[0]",
+          "case.json:$case/records/citing[0]"
+        ],
+        "unresolved": false
+      },
+      {
+        "id": "P0003",
+        "title": "Sparse Attention for Long Sequences",
+        "identifiers": {
+          "doi": "10.9999/demo.r1",
+          "doi_url": "https://doi.org/10.9999/demo.r1",
+          "input_ids": [
+            "R1"
+          ]
+        },
+        "verifiable_id": "https://doi.org/10.9999/demo.r1",
+        "raw_reference": "",
+        "parse_rule": "",
+        "source_refs": [
+          "case.json:$case/reference_graph[0]",
+          "case.json:$case/records/references[0]"
+        ],
+        "unresolved": false
+      },
+      {
+        "id": "P0004",
+        "title": "Token Pruning in Retrieval Models",
+        "identifiers": {
+          "input_ids": [
+            "R2"
+          ]
+        },
+        "verifiable_id": "id:R2",
+        "raw_reference": "",
+        "parse_rule": "",
+        "source_refs": [
+          "case.json:$case/records/references[1]"
+        ],
+        "unresolved": false
+      },
+      {
+        "id": "P0005",
+        "title": "Token Pruning in Retrieval Models (extended preprint)",
+        "identifiers": {
+          "input_ids": [
+            "R2v"
+          ]
+        },
+        "verifiable_id": "id:R2v",
+        "raw_reference": "",
+        "parse_rule": "",
+        "source_refs": [
+          "case.json:$case/records/citing[1]"
+        ],
+        "unresolved": false
+      }
+    ],
+    "unverifiable": [],
+    "how_to_recheck": [
+      "1. 取 verification.json 任一条 edge → 打开 source 文件（inputs.materials 的 sha256 即当时快照），按 source_locator 定位",
+      "2. quote 字段是该定位处的原文片段（JSON 记录序列化或原始行），可直接对照",
+      "3. to_identifiers.doi_url 可在 doi.org 独立解析；无 DOI 的条目只给输入内 id，不补造",
+      "4. edges_total 与 edges.csv 行数、metrics.edges_total 三者应一致"
+    ]
+  },
+  "coverage_audit": {
+    "case_id": "example-citation-demo",
+    "summary": {
+      "count_claims": 0,
+      "declared_total": 0,
+      "parsed_total": 0,
+      "missing_total": 0,
+      "covered_claims": 0,
+      "partial_claims": 0,
+      "declared_import_states": 0
+    },
+    "rows": [],
+    "import_states": [],
+    "note": "声明计数来自材料自带的 reference-count / is-referenced-by-count / hitCount 等字段；只比较、不补齐：缺的条目写进 material_gaps 与 uncertainties，绝不编造。"
+  },
+  "recall_probe": {
+    "available": true,
+    "baseline": {
+      "max_hops": 2,
+      "edges_total": 5,
+      "papers_total": 5
+    },
+    "curve": [
+      {
+        "max_hops": 1,
+        "nodes_reached": 5,
+        "edges_covered": 5,
+        "edges_outside_reach": 0,
+        "paths": 4,
+        "pruned": 0,
+        "edges_with_resolvable_target": 5,
+        "marginal_nodes": 5,
+        "marginal_edges": 5,
+        "elapsed_ms": 3
+      },
+      {
+        "max_hops": 2,
+        "nodes_reached": 5,
+        "edges_covered": 5,
+        "edges_outside_reach": 0,
+        "paths": 4,
+        "pruned": 0,
+        "edges_with_resolvable_target": 5,
+        "marginal_nodes": 0,
+        "marginal_edges": 0,
+        "elapsed_ms": 3
+      },
+      {
+        "max_hops": 3,
+        "nodes_reached": 5,
+        "edges_covered": 5,
+        "edges_outside_reach": 0,
+        "paths": 4,
+        "pruned": 0,
+        "edges_with_resolvable_target": 5,
+        "marginal_nodes": 0,
+        "marginal_edges": 0,
+        "elapsed_ms": 2
+      }
+    ],
+    "recommendation": "第 3 层相对上一层新增 0 条边、0 个节点（已收敛，再多一层无收益）",
+    "note": "探针在 deepcopy 上重跑 analyze，不改变正式结果；用于证明默认层数的取舍（新增有效边 vs 运行成本），而不是靠文字声称。"
   },
   "identity_conflicts": [],
   "merge_records": [

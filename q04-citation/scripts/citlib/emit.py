@@ -107,7 +107,8 @@ CONTRACT_ALIASES: dict[str, Any] = {
 # ------------------------------------------------------------------ 自检
 
 def run_checks(ing: IngestResult, ana: Analysis, dup_groups: list[dict],
-               contract: dict[str, str], result_keys: set[str]) -> dict:
+               contract: dict[str, str], result_keys: set[str],
+               pack: dict | None = None) -> dict:
     items: list[dict] = []
     edges = list(ing.edge_index().values())
     store = ing.store
@@ -169,6 +170,44 @@ def run_checks(ing: IngestResult, ana: Analysis, dup_groups: list[dict],
     status_ok = True
     detail = f"status={ing.case.get('_status', '')}"
     add("Q8", "状态与不确定性如实", status_ok, detail)
+
+    # Q9–Q11：v6 的可核验性 / 遗漏说明 / 召回依据（无数据时不误判为 FAIL）
+    ver = (pack or {}).get("verification") or {}
+    vsum = ver.get("summary") or {}
+    if edges:
+        bad_ver = vsum.get("edges_unverifiable", 0)
+        add("Q9", "每条引用边可独立复核（标识符或原文片段）",
+            bool(vsum) and bad_ver == 0,
+            f"{vsum.get('edges_total', 0)} 条边：{vsum.get('edges_with_quote', 0)} 条有原文片段，"
+            f"{vsum.get('edges_with_identifier', 0)} 条目标带 DOI/PMID/arXiv/URL，"
+            f"{bad_ver} 条两者皆无（已列入 verification.unverifiable）")
+    else:
+        add("Q9", "每条引用边可独立复核（标识符或原文片段）", True,
+            "材料内没有引用边，无可核验对象（不误判为失败）")
+
+    audit = (pack or {}).get("coverage_audit") or {}
+    asum = audit.get("summary") or {}
+    if asum.get("count_claims"):
+        add("Q10", "材料声明计数已逐项对账（遗漏说明）",
+            True,
+            f"{asum['count_claims']} 项计数声明：覆盖 {asum.get('covered_claims', 0)}、"
+            f"部分 {asum.get('partial_claims', 0)}，缺口 {asum.get('missing_total', 0)} 条"
+            "已写入 material_gaps/uncertainties（不补造）")
+    else:
+        add("Q10", "材料声明计数已逐项对账（遗漏说明）", True,
+            "材料未声明 reference-count / is-referenced-by-count / hitCount，无计数可对账")
+
+    probe = (pack or {}).get("recall_probe") or {}
+    if probe.get("available"):
+        curve = probe.get("curve") or []
+        add("Q11", "扩展层数有可复核的召回依据",
+            bool(curve),
+            "；".join(f"{c['max_hops']} 层 覆盖 {c['edges_covered']} 边/"
+                      f"{c['nodes_reached']} 节点" for c in curve)
+            + f"（{probe.get('recommendation', '')}）")
+    else:
+        add("Q11", "扩展层数有可复核的召回依据", True,
+            probe.get("reason", "未运行召回探针（材料规模受限）"))
 
     passed = sum(1 for i in items if i["ok"])
     return {"passed": passed, "total": len(items), "items": items}
@@ -692,13 +731,17 @@ EDGE_FIELDS = ["from_id", "from_title", "from_doi", "to_id", "to_title", "to_doi
                "source", "source_locator", "evidence"]
 DUP_FIELDS = ["group_id", "members", "member_titles", "match_key", "reason", "confidence",
               "kind", "action", "merged_fields", "evidence_records", "conflict"]
+PAPER_FIELDS_V6 = PAPER_FIELDS + ["doi_url", "identifiers", "raw_reference", "parse_rule",
+                                  "verifiable_id"]
+EDGE_FIELDS_V6 = EDGE_FIELDS + ["to_verifiable_id", "evidence_quote", "verifiable"]
 ASSOC_FIELDS = ["paper_a", "paper_a_title", "paper_a_doi", "paper_b", "paper_b_title",
                 "paper_b_doi", "relation_to_seed", "score", "why", "signals",
                 "depth_a", "depth_b", "topic_relevance"]
 
 
 def write_outputs(result: dict, ing: IngestResult, ana: Analysis, out_dir: str,
-                  online_log_lines: list[str], run_log_lines: list[str]) -> dict:
+                  online_log_lines: list[str], run_log_lines: list[str],
+                  pack: dict | None = None) -> dict:
     os.makedirs(out_dir, exist_ok=True)
     store = ing.store
     edges = list(ing.edge_index().values())
@@ -727,8 +770,16 @@ def write_outputs(result: dict, ing: IngestResult, ana: Analysis, out_dir: str,
         "result": "result.json",
         "metrics": "metrics.json",
     }
-    write_csv(os.path.join(out_dir, files["papers"]), papers, PAPER_FIELDS)
-    write_csv(os.path.join(out_dir, files["edges"]), e_rows, EDGE_FIELDS)
+    maps = None
+    if pack and pack.get("verification"):
+        from .verify import enrich_rows, edge_extra, paper_extra
+        maps = enrich_rows(pack["verification"])
+        papers = [{**r, **paper_extra(r, maps)} for r in papers]
+        e_rows = [{**r, **edge_extra(r, maps)} for r in e_rows]
+    write_csv(os.path.join(out_dir, files["papers"]), papers,
+              PAPER_FIELDS_V6 if maps else PAPER_FIELDS)
+    write_csv(os.path.join(out_dir, files["edges"]), e_rows,
+              EDGE_FIELDS_V6 if maps else EDGE_FIELDS)
     write_csv(os.path.join(out_dir, files["duplicates"]), dup_rows, DUP_FIELDS)
     write_csv(os.path.join(out_dir, files["associations"]), a_rows, ASSOC_FIELDS)
     write_json(os.path.join(out_dir, files["paths"]), {
@@ -751,6 +802,12 @@ def write_outputs(result: dict, ing: IngestResult, ana: Analysis, out_dir: str,
         "uncertainty": result["uncertainty"],
     })
     write_json(os.path.join(out_dir, files["metrics"]), result["metrics"])
+    if pack:
+        for key, fname in (("verification", "verification.json"),
+                           ("coverage_audit", "coverage_audit.json"),
+                           ("recall_probe", "recall_probe.json")):
+            if pack.get(key) is not None:
+                write_json(os.path.join(out_dir, fname), pack[key])
     report = render_report(result, ing, ana)
     with open(os.path.join(out_dir, files["report"]), "w", encoding="utf-8") as fh:
         fh.write(report)

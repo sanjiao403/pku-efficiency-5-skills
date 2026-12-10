@@ -27,7 +27,8 @@ class Analysis:
 
 
 def analyze(ing: IngestResult, max_hops: int = 2, max_nodes: int = 150,
-            min_relevance: float = 0.05, max_assoc: int = 40) -> Analysis:
+            min_relevance: float = 0.05, max_assoc: int = 40,
+            max_paths: int = 40) -> Analysis:
     store = ing.store
     seed = ing.seed
     res = Analysis()
@@ -42,6 +43,10 @@ def analyze(ing: IngestResult, max_hops: int = 2, max_nodes: int = 150,
     for e in edge_list:
         out_adj.setdefault(e.src, []).append((e.dst, e))
         in_adj.setdefault(e.dst, []).append((e.src, e))
+    # 确定性：相邻节点按 (pid, 证据定位) 排序，避免集合/输入顺序影响扩展与路径选择
+    for adj in (out_adj, in_adj):
+        for _k, _v in adj.items():
+            _v.sort(key=lambda t: (t[0], t[1].source, t[1].locator))
 
     seed_terms = seed.terms()
     res.depth[seed.pid] = 0
@@ -135,7 +140,7 @@ def analyze(ing: IngestResult, max_hops: int = 2, max_nodes: int = 150,
         res.direct_pairs.add((e.dst, e.src))
 
     # ---------------- 路径解释 ----------------
-    res.paths = _build_paths(store, seed, edge_list, res)
+    res.paths = _build_paths(store, seed, edge_list, res, max_paths=max_paths)
 
     # ---------------- 关联发现 ----------------
     res.associations = _associations(store, seed, edge_list, res, max_assoc)
@@ -171,7 +176,7 @@ def analyze(ing: IngestResult, max_hops: int = 2, max_nodes: int = 150,
 
 
 def _build_paths(store: PaperStore, seed: Paper, edge_list: list[Edge],
-                 res: Analysis) -> list[dict]:
+                 res: Analysis, max_paths: int = 40) -> list[dict]:
     """从种子出发的最短有向路径；不可达但无向连通的标注为 indirect。"""
     out: dict[str, list[tuple[str, Edge]]] = {}
     und: dict[str, list[tuple[str, Edge, str]]] = {}
@@ -179,6 +184,12 @@ def _build_paths(store: PaperStore, seed: Paper, edge_list: list[Edge],
         out.setdefault(e.src, []).append((e.dst, e))
         und.setdefault(e.src, []).append((e.dst, e, "cites"))
         und.setdefault(e.dst, []).append((e.src, e, "cited_by"))
+    # 确定性：邻接表按 (pid, 走法, 来源定位) 排序；集合迭代一律先 sorted()
+    for adj in (out,):
+        for _k, _v in adj.items():
+            _v.sort(key=lambda t: (t[0], t[1].source, t[1].locator))
+    for _k, _v in und.items():
+        _v.sort(key=lambda t: (t[0], t[2], t[1].source, t[1].locator))
 
     paths: list[dict] = []
     # 有向 BFS
@@ -194,7 +205,7 @@ def _build_paths(store: PaperStore, seed: Paper, edge_list: list[Edge],
             parent[dst] = (cur, e, "cites")   # cur 引用 dst（后向走法）
             queue.append(dst)
     # 无向补全（前向或混合走法）
-    for start in list(seen):
+    for start in sorted(seen):
         for nxt, e, kind in und.get(start, []):
             if nxt in seen:
                 continue
@@ -250,7 +261,10 @@ def _build_paths(store: PaperStore, seed: Paper, edge_list: list[Edge],
                      else "需要至少一次前向（施引）走法才能到达，属间接可达"),
             "hops": hops,
         })
-    return paths
+    # 确定性排序：先直接可达（纯后向）→ 跳数少 → target_id 稳定；再截断到 max_paths
+    paths.sort(key=lambda p: (0 if p["kind"] == "directed" else 1,
+                              p["depth"], p["target_id"]))
+    return paths[:max(1, max_paths)]
 
 
 def _associations(store: PaperStore, seed: Paper, edge_list: list[Edge],
@@ -334,7 +348,7 @@ def _network(store: PaperStore, seed: Paper, edge_list: list[Edge],
     if not edge_list:
         return {"available": False,
                 "note": "材料内没有引用边，无法构建网络结构"}
-    nodes = set(res.reachable) - {seed.pid}
+    nodes = sorted(set(res.reachable) - {seed.pid})
     out_deg: dict[str, int] = {}
     in_deg: dict[str, int] = {}
     for e in edge_list:
@@ -357,7 +371,7 @@ def _network(store: PaperStore, seed: Paper, edge_list: list[Edge],
                 "cited_by_in_graph": sorted(shared_citers),
                 "note": f"被 {len(shared_citers)} 个图内节点共同引用，起到方法脉络桥接作用",
             })
-    bridges = sorted(bridges, key=lambda b: -len(b["cited_by_in_graph"]))[:5]
+    bridges = sorted(bridges, key=lambda b: (-len(b["cited_by_in_graph"]), b["id"]))[:5]
 
     # 近期热点：可达节点中发表年份最新的
     years = []
@@ -365,7 +379,7 @@ def _network(store: PaperStore, seed: Paper, edge_list: list[Edge],
         p = store.papers[pid]
         if p.year.isdigit():
             years.append((int(p.year), pid))
-    years.sort(reverse=True)
+    years.sort(key=lambda t: (-t[0], t[1]))
     hotspots = [{"id": pid, "title": store.papers[pid].display,
                  "year": str(y)} for y, pid in years[:5]]
 
@@ -387,9 +401,9 @@ def _network(store: PaperStore, seed: Paper, edge_list: list[Edge],
                 continue
             seen.add(cur)
             comp.append(cur)
-            stack.extend(adj.get(cur, ()))
+            stack.extend(sorted(adj.get(cur, ())))
         comps.append(comp)
-    comps.sort(key=len, reverse=True)
+    comps.sort(key=lambda c: (-len(c), c[0] if c else ""))
 
     return {
         "available": True,
@@ -403,7 +417,7 @@ def _network(store: PaperStore, seed: Paper, edge_list: list[Edge],
         "bridge_nodes": bridges,
         "recent_hotspots": hotspots,
         "components": [
-            {"size": len(c), "nodes": c[:8],
+            {"size": len(c), "nodes": sorted(c)[:8],
              "contains_seed": seed.pid in c}
             for c in comps[:5]
         ],

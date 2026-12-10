@@ -14,6 +14,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
+from . import refs as R
 from . import text as T
 from .identity import Paper, PaperStore
 
@@ -223,6 +224,19 @@ def _to_record(obj: Any) -> dict:
     rec["url"] = _first_of(obj, ("url", "link", "id", "openalex_id"))
     rec["cited_by_count"] = _first_of(obj, ("cited_by_count", "is-referenced-by-count",
                                             "citation_count", "citedByCount"))
+    # 非结构化参考文献串（Crossref `unstructured` / 出版商纯文本 reference）：
+    # 保守抽取 DOI/题名/年份/作者/出处，并保留原文作为可核验片段。
+    raw_ref = _first_of(obj, ("unstructured", "unstructured_ref", "raw_reference",
+                              "reference_string", "citation_string"))
+    if isinstance(raw_ref, str) and R.looks_like_reference(raw_ref):
+        parsed = R.parse_unstructured(raw_ref)
+        rec["raw_reference"] = parsed.get("raw_reference", raw_ref.strip()[:600])
+        for key in ("doi", "title", "year", "authors", "venue", "arxiv"):
+            if not rec.get(key) and parsed.get(key):
+                rec[key] = parsed[key]
+        rec["parse_rule"] = parsed.get("parse_rule", "unstructured")
+        if parsed.get("doi") and not rec.get("doi"):
+            rec["doi"] = parsed["doi"]
     labels = []
     for k in ("id", "paper_id", "paperId", "ref_id", "node_id", "seed_id", "work_id",
               "article_id", "openalex_id", "openalex", "corpus_id",
@@ -501,9 +515,15 @@ class Ingestor:
                 title = re.sub(r"\bdoi:\s*\S+", "", title, flags=re.IGNORECASE).strip(" .;,-")
             if line_dois or (title and len(T.tokenize(title)) >= 3):
                 year = T.norm_year(line)
-                self.result.store.add(
-                    {"doi": line_dois[0] if line_dois else "", "title": title, "year": year},
-                    src, f"{os.path.basename(fname)}:L{lineno}")
+                rec = {"doi": line_dois[0] if line_dois else "", "title": title, "year": year}
+                if R.looks_like_reference(line):
+                    parsed = R.parse_unstructured(line)
+                    rec["raw_reference"] = parsed.get("raw_reference", line[:600])
+                    rec["parse_rule"] = parsed.get("parse_rule", "text-line")
+                    for key in ("doi", "title", "year", "authors", "venue", "arxiv"):
+                        if not rec.get(key) and parsed.get(key):
+                            rec[key] = parsed[key]
+                self.result.store.add(rec, src, f"{os.path.basename(fname)}:L{lineno}")
                 added += 1
         if added:
             self.result.notes.append(
@@ -617,6 +637,11 @@ class Ingestor:
         doi = T.norm_doi(s)
         if doi:
             return self.result.store.get_or_stub(doi, source, locator)
+        if R.looks_like_reference(s):
+            parsed = R.parse_unstructured(s)
+            if parsed.get("title") or parsed.get("doi"):
+                p = self.result.store.add(parsed, source, locator)
+                return p
         if re.fullmatch(r"[A-Za-z0-9_.:\-]{1,80}", s):
             # 形如 F1 / B3 / W1234567890 / ref-12 的标识符：建 stub，标注 unresolved
             return self.result.store.get_or_stub(s, source, locator)

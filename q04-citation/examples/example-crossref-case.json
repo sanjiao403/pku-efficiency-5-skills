@@ -1,0 +1,77 @@
+{
+ "case_id": "example-crossref-epmc",
+ "_comment": "合成示例（非官方案例、非正式答案）：模拟真实 Crossref / EuropePMC 原始响应形状——含 unstructured 自由文本参考文献、reference-count / is-referenced-by-count / hitCount 声明计数、以及 organizer-local 增量导入状态字段。用来说明 v6 的非结构化参考文献解析与覆盖审计。",
+ "output_contract": {
+  "case_id": "案例标识",
+  "status": "运行状态",
+  "result": "主结果",
+  "claims": "证据链",
+  "uncertainties": "不确定性",
+  "changelog": "变更记录"
+ },
+ "task_md": "种子论文：10.9000/cr.2024.100（示例 DOI，非真实文献）",
+ "seed": {
+  "DOI": "10.9000/cr.2024.100",
+  "title": "Seed Work on Incremental Citation Import",
+  "author": "Doe, J.",
+  "issued": {
+   "date-parts": [
+    [
+     2024
+    ]
+   ]
+  }
+ },
+ "crossref_response": {
+  "status": "ok",
+  "message": {
+   "DOI": "10.9000/cr.2024.100",
+   "title": [
+    "Seed Work on Incremental Citation Import"
+   ],
+   "reference-count": 4,
+   "is-referenced-by-count": 3,
+   "import_state": "incremental_partial_batch_2_of_3",
+   "reference": [
+    {
+     "key": "r1",
+     "DOI": "10.9000/cr.2019.010",
+     "article-title": "Structured Reference Example",
+     "author": "Smith, A.",
+     "year": 2019,
+     "container-title": "Journal of Structured Records"
+    },
+    {
+     "key": "r2",
+     "unstructured": "Lee K, Park M. An Unstructured Reference Without DOI. Journal of Free Text. 2020;12(3):33-45."
+    },
+    {
+     "key": "r3",
+     "unstructured": "Wang Q, Li M. 中文参考文献示例：稀疏检索中的引用追踪. 情报学报. 2021;40(2):123-135."
+    }
+   ]
+  }
+ },
+ "europepmc_citations": {
+  "version": "6.7",
+  "hitCount": 3,
+  "citationList": {
+   "citation": [
+    {
+     "id": "C1",
+     "title": "A Later Improvement Of The Seed",
+     "authorString": "Alpha B",
+     "pubYear": "2025",
+     "doi": "10.9000/cr.2025.001"
+    },
+    {
+     "id": "C2",
+     "title": "A Critical Reassessment",
+     "authorString": "Beta C",
+     "pubYear": "2026",
+     "doi": "10.9000/cr.2026.002"
+    }
+   ]
+  }
+ }
+}
