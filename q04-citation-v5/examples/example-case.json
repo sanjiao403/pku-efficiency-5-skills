@@ -1,0 +1,26 @@
+{
+  "case_id": "example-citation-demo",
+  "_comment": "【合成示例，非官方案例、非正式答案】仅演示接口形状。真实案例由平台提供，字段名可能不同，脚本会自适应。",
+  "output_contract": {
+    "case_id": "案例标识",
+    "status": "运行状态",
+    "result": "主结果",
+    "claims": "证据链",
+    "uncertainties": "不确定性",
+    "changelog": "变更记录"
+  },
+  "seed": {"seed_id": "S0", "title": "Adaptive Token Sparsity for Long-Context Retrieval", "year": 2023, "doi": "10.9999/demo.seed.001"},
+  "records": {
+    "references": [
+      {"ref_id": "R1", "title": "Sparse Attention for Long Sequences", "year": 2019, "doi": "10.9999/demo.r1"},
+      {"ref_id": "R2", "title": "Token Pruning in Retrieval Models", "year": 2020, "doi": null}
+    ],
+    "citing": [
+      {"node_id": "F1", "title": "Revisiting Token Sparsity for Retrieval", "year": 2024, "doi": "10.9999/demo.f1"},
+      {"node_id": "R2v", "title": "Token Pruning in Retrieval Models (extended preprint)", "year": 2021, "doi": null}
+    ]
+  },
+  "reference_graph": [
+    {"source": "F1", "target": "R1", "relation": "cites"}
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "_comment": "最小 result.json 骨架模板（脚本异常时的手工兜底）。正常情况请直接运行 scripts/q04_track.py，不要手写。",
+  "case_id": "<从 case.json 的 case_id 原样填入>",
+  "status": "partial",
+  "summary": "<一句话：后向 N 条 / 前向 M 条 / 覆盖 K 篇 / 状态原因>",
+  "result": {
+    "seed": {"seed_id": "", "title": "", "doi": "", "year": "", "inferred": false, "source_ref": ""},
+    "trace_results": [
+      {"direction": "backward", "layer": 1, "from_id": "", "to_id": "",
+       "relation": "prior_work", "related_basis": "<一句话依据>",
+       "source_ref": "<文件:字段路径 或 API URL>", "citation_direction": "<id> cites <id>"}
+    ],
+    "trace_summary": {"backward_total": 0, "forward_total": 0,
+                      "stop_reason": ["<停止判据>"], "material_gaps": []},
+    "papers": [], "duplicates": [], "paths": [], "related_works": [],
+    "citation_network": {"available": false, "note": ""},
+    "aspect_coverage": [
+      {"aspect": "forward_backward_trace", "status": "no_data", "count": 0, "summary": ""},
+      {"aspect": "related_discovery", "status": "no_data", "count": 0, "summary": ""},
+      {"aspect": "citation_network", "status": "no_data", "count": 0, "summary": ""},
+      {"aspect": "path_explanation", "status": "no_data", "count": 0, "summary": ""},
+      {"aspect": "dedup_identity", "status": "no_data", "count": 0, "summary": ""}
+    ],
+    "material_gaps": ["<材料缺口，如实写；不要补造文献>"],
+    "run_status": {"state": "partial", "reason": "<原因>"},
+    "verdict": "partial", "verdict_basis": "<依据>", "report": "<≥200 字：结论/逐面小结/缺口>"
+  },
+  "claims": [],
+  "uncertainties": {"summary": "<不确定性>", "items": [], "human_review": []},
+  "changelog": [{"step": "manual-fallback", "action": "脚本不可用时手工兜底", "detail": "<原因>"}]
+}
